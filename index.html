@@ -114,6 +114,7 @@ async function joinRoom(){
  const room=Array.isArray(data)?data[0]:data;
  sessionStorage.setItem("player_id",room.player_id);
  sessionStorage.setItem("player_token",room.player_token);
+ sessionStorage.setItem("room_id",room.room_id);
  sessionStorage.setItem("room_code",code);
 
  message("Odaya katıldın! Oyun ekranını bir sonraki aşamada bağlıyoruz.");
