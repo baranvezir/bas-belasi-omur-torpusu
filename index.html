@@ -59,28 +59,86 @@ function message(text){
  document.getElementById("message").textContent=text;
 }
 
-async function login(){
- const password=document.getElementById("password").value;
- const player=document.getElementById("player").value;
- if(!password || !player){message("Şifreyi ve oyuncunu seç.");return;}
 
- message("Kontrol ediliyor...");
- const {data,error}=await db.rpc("verify_game_access",{
-  p_password:password,
-  p_player_name:player
- });
-
- if(error){message("Giriş hatası: "+error.message);return;}
- if(data!==true){message("Şifre hatalı.");return;}
-
- currentPlayer=player;
- document.getElementById("login").classList.add("hidden");
- document.getElementById("game").classList.remove("hidden");
- document.getElementById("welcome").textContent=
-  player==="Baran" ? "Hoş geldin Ömür Törpüsü! Fight'a hazır mısın?" :
-  "Hoş geldin Baş Belası! Fight'a hazır mısın?";
- message("Giriş başarılı.");
+function enterGame(player) {
+  currentPlayer = player;
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("game").classList.remove("hidden");
+  document.getElementById("welcome").textContent =
+    player === "Baran"
+      ? "Hoş geldin Ömür Törpüsü! Fight'a hazır mısın?"
+      : "Hoş geldin Baş Belası! Fight'a hazır mısın?";
+  message("Giriş başarılı.");
 }
+
+async function login() { 
+  const password = document.getElementById("password").value;
+  const player = document.getElementById("player").value;
+
+  if (!password || !player) {
+    message("Şifreyi ve oyuncunu seç.");
+    return;
+  }
+
+  message("Kontrol ediliyor...");
+
+  const { data, error } = await db.rpc("verify_game_access", {
+    p_password: password,
+    p_player_name: player
+  });
+
+  if (error) {
+    message("Giriş hatası: " + error.message);
+    return;
+  }
+
+  if (data !== true) {
+    message("Şifre hatalı.");
+    return;
+  }
+
+  const { data: token, error: tokenError } = await db.rpc(
+    "create_remembered_device",
+    {
+      p_password: password,
+      p_player_name: player
+    }
+  );
+
+  if (tokenError || !token) {
+    message("Giriş başarılı ancak cihaz hatırlanamadı.");
+    enterGame(player);
+    return;
+  }
+
+  localStorage.setItem("remembered_player", player);
+  localStorage.setItem("remembered_token", token);
+
+  enterGame(player);
+}
+
+async function autoLogin() {
+  const player = localStorage.getItem("remembered_player");
+  const token = localStorage.getItem("remembered_token");
+
+  if (!player || !token) return;
+
+  const { data, error } = await db.rpc(
+    "verify_remembered_device",
+    {
+      p_player_name: player,
+      p_token: token
+    }
+  );
+
+  if (!error && data === true) {
+    enterGame(player);
+  } else {
+    localStorage.removeItem("remembered_player");
+    localStorage.removeItem("remembered_token");
+  }
+}
+ autoLogin();
 
 async function createRoom(){
  message("Oda oluşturuluyor...");
