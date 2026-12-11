@@ -1,0 +1,25 @@
+{
+  "name": "Baş Belası & Ömür Törpüsü",
+  "short_name": "Baş Belası",
+  "description": "Baran ve Aslı'nın özel oyun dünyası ve arkadaşlarla yarış.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#160e19",
+  "theme_color": "#211522",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
