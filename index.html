@@ -33,22 +33,40 @@ button{background:linear-gradient(100deg,#b65e91,#7654a6);color:white;border:0;f
 </select>
 <button onclick="login()">Giriş Yap</button>
 </section>
+
 <section id="game" class="hidden">
+
 <h2 id="welcome"></h2>
+
 <div class="panel">
 <h3>Yeni Oyun</h3>
 <button onclick="createRoom()">Oda Oluştur</button>
 </div>
+
 <div class="panel">
 <h3>Odaya Katıl</h3>
 <input id="roomCode" maxlength="6" placeholder="6 haneli oda kodu">
 <button onclick="joinRoom()">Odaya Katıl</button>
 </div>
-</section>
-<p id="message"></p>
+
+<div class="panel hidden" id="waitingRoom">
+<h3>Oda Bekleme Alanı</h3>
+
+<p>Oda Kodun</p>
+<h2 id="waitingRoomCode"></h2>
+
+<h3>Oyuncular</h3>
+<div id="playersList">
+<p>Oyuncular bekleniyor...</p>
+</div>
+
+<p id="waitingStatus">Diğer oyuncu bekleniyor...</p>
+</div>
+ <p id="message"></p>
 </main>
 
 <script>
+
 const SUPABASE_URL = "https://kqnwtvxrzejxvnwyyhhx.supabase.co";
 const SUPABASE_KEY = "sb_publishable_-L0wj_VXY4SXBxpRWbw_mA_IrBTn0U9";
 
@@ -138,7 +156,28 @@ async function autoLogin() {
     localStorage.removeItem("remembered_token");
   }
 }
- autoLogin();
+
+
+let waitingRoomInterval = null;
+
+function showWaitingRoom(roomCode) {
+  document.getElementById("waitingRoom").classList.remove("hidden");
+
+  document.getElementById("waitingRoomCode").textContent = roomCode;
+
+  refreshWaitingRoom();
+
+  if (waitingRoomInterval) {
+    clearInterval(waitingRoomInterval);
+  }
+
+  waitingRoomInterval = setInterval(refreshWaitingRoom, 3000);
+}
+ 
+
+
+autoLogin();
+ 
 
 async function createRoom(){
  message("Oda oluşturuluyor...");
@@ -155,8 +194,10 @@ async function createRoom(){
  sessionStorage.setItem("room_id",room.room_id);
  sessionStorage.setItem("room_code",room.room_code);
 
- message("Odan hazır! Kodun: "+room.room_code+" — Bu kodu diğer oyuncuyla paylaş.");
+ showWaitingRoom(room.room_code);
+ message("Odan oluşturuldu! Kodu Aslı ile paylaş.");
 }
+ 
 
 async function joinRoom(){
  const code=document.getElementById("roomCode").value.trim();
@@ -175,8 +216,39 @@ async function joinRoom(){
  sessionStorage.setItem("room_id",room.room_id);
  sessionStorage.setItem("room_code",code);
 
- message("Odaya katıldın! Oyun ekranını bir sonraki aşamada bağlıyoruz.");
+ showWaitingRoom(code);
+ message("Odaya katıldın!");
 }
+
+async function refreshWaitingRoom() {
+  const playerId = sessionStorage.getItem("player_id");
+  const playerToken = sessionStorage.getItem("player_token");
+
+  if (!playerId || !playerToken) return;
+
+  const { data, error } = await db.rpc("get_room_players", {
+    p_player_id: playerId,
+    p_player_token: playerToken
+  });
+
+  if (error) {
+    message("Oyuncular yüklenemedi: " + error.message);
+    return;
+  }
+
+  const players = data.players || [];
+
+  document.getElementById("playersList").innerHTML =
+    players.map(p =>
+      "<div class='player-card'>" + p.player_name + "</div>"
+    ).join("");
+
+  document.getElementById("waitingStatus").textContent =
+    players.length >= 2
+      ? "İkiniz de hazırsınız!"
+      : "Diğer oyuncu bekleniyor...";
+}
+ 
 </script>
 </body>
 </html>
