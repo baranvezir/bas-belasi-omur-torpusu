@@ -255,6 +255,14 @@ async function refreshWaitingRoom() {
       : "Diğer oyuncu bekleniyor...";
 }
  
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => console.log("Uygulama hazır"))
+      .catch(error => console.error("Kurulum hatası:", error));
+  });
+}
 </script>
 </body>
 </html>
