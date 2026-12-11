@@ -249,7 +249,44 @@ button:active {
   font-size: 18px;
   text-shadow: 0 0 12px #e99acb;
 }
+.mascot-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 25px;
+  margin: 12px auto 18px;
+}
 
+.mascot-row img {
+  width: 115px;
+  height: 125px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 12px #dca5d5);
+  animation: mascotFloat 3s ease-in-out infinite alternate;
+}
+
+.rose-decoration {
+  position: absolute;
+  top: 12px;
+  right: 8px;
+  width: 85px;
+  height: 85px;
+  opacity: .85;
+  pointer-events: none;
+}
+
+.rose-decoration img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 0 10px #fff);
+}
+ 
+@keyframes mascotFloat {
+  from { transform: translateY(0); }
+  to { transform: translateY(-7px); }
+}
+ 
    </style>
  
 </head>
@@ -262,6 +299,13 @@ button:active {
 <main>
  <div class="couple-signature">
   BARAN <span>♡</span> ASLI
+ </div>
+ <div class="mascot-row">
+  <img src="./kedi-maskotu.png" alt="Siyah kedi">
+  <img src="./tavsan-maskotu.png" alt="Beyaz tavşan">
+</div>
+ <div class="rose-decoration">
+  <img src="./beyaz-gul.png" alt="Beyaz gül">
  </div>
 <h1>Baş Belası<br>&<br>Ömür Törpüsü</h1>
 <p>İkinizin mücadelesi başlıyor...</p>
