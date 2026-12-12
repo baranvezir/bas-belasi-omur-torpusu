@@ -322,31 +322,68 @@ button:active {
 
 <h2 id="welcome"></h2>
 
-<div class="panel">
-<h3>Yeni Oyun</h3>
-<button onclick="createRoom()">Oda Oluştur</button>
+<div id="mainMenu">
+
+  <h2>Oyun Dünyası</h2>
+  <p>Nasıl bir mücadeleye hazırsın?</p>
+
+  <div class="panel">
+    <h3>♡ Baran & Aslı ♡</h3>
+    <p>Birbirinizi ne kadar tanıyorsunuz?</p>
+    <button onclick="openMode('couple')">Çiftler Bölümü</button>
+  </div>
+
+  <div class="panel">
+    <h3>Arkadaşlarla Eğlence</h3>
+    <p>Ekibini topla, mücadeleye başla!</p>
+    <button onclick="openMode('friends')">Arkadaşlar Bölümü</button>
+  </div>
+
 </div>
 
-<div class="panel">
-<h3>Odaya Katıl</h3>
-<input id="roomCode" maxlength="6" placeholder="6 haneli oda kodu">
-<button onclick="joinRoom()">Odaya Katıl</button>
+<div id="modeMenu" class="hidden">
+
+  <h2 id="modeTitle"></h2>
+  <p id="modeDescription"></p>
+
+  <div class="panel">
+    <h3>Oyun Türleri</h3>
+    <div id="gameTypes"></div>
+  </div>
+
+  <div class="panel">
+    <h3>Oda Oluştur</h3>
+    <select id="maxPlayers">
+      <option value="2">2 Oyuncu</option>
+      <option value="3">3 Oyuncu</option>
+      <option value="4">4 Oyuncu</option>
+    </select>
+    <button onclick="createSelectedRoom()">Oyun Oluştur</button>
+  </div>
+
+  <div class="panel">
+    <h3>Odaya Katıl</h3>
+    <input id="roomCode" maxlength="6" placeholder="Oda kodu (şimdilik)">
+    <button onclick="joinRoom()">Odaya Katıl</button>
+  </div>
+
+  <button onclick="backToMenu()">Ana Menüye Dön</button>
+
 </div>
 
 <div class="panel hidden" id="waitingRoom">
-<h3>Oda Bekleme Alanı</h3>
-
-<p>Oda Kodun</p>
-<h2 id="waitingRoomCode"></h2>
-
-<h3>Oyuncular</h3>
-<div id="playersList">
-<p>Oyuncular bekleniyor...</p>
+  <h3>Oyun Bekleme Alanı</h3>
+  <p>Oda Kodun</p>
+  <h2 id="waitingRoomCode"></h2>
+  <h3>Oyuncular</h3>
+  <div id="playersList">
+    <p>Oyuncular bekleniyor...</p>
+  </div>
+  <p id="waitingStatus">Diğer oyuncu bekleniyor...</p>
 </div>
 
-<p id="waitingStatus">Diğer oyuncu bekleniyor...</p>
-</div>
- <p id="message"></p>
+<p id="message"></p>
+
 </section>
 </main>
 
