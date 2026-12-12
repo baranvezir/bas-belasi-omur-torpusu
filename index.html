@@ -2,320 +2,170 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
- <link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" type="image/png" href="./icon-192.png">
-<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#211522">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Baş Belası">
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+
 <title>Baş Belası & Ömür Törpüsü</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+
+body{
+ margin:0;min-height:100vh;
+ background:
+ radial-gradient(ellipse at 50% 0%,#512344 0%,transparent 55%),
+ radial-gradient(circle at 10% 80%,#382039 0%,transparent 35%),
+ #100b14;
+ color:#fff;font-family:Georgia,serif;
+ display:grid;place-items:center;padding:22px;
+ overflow-x:hidden;
 }
 
-body {
-  margin: 0;
-  min-height: 100vh;
-  background:
-    radial-gradient(ellipse at 50% 0%, #512344 0%, transparent 55%),
-    radial-gradient(circle at 10% 80%, #382039 0%, transparent 35%),
-    #100b14;
-  color: #fff;
-  font-family: Georgia, serif;
-  display: grid;
-  place-items: center;
-  padding: 22px;
-  overflow-x: hidden;
+#splash{
+ position:fixed;inset:0;z-index:9999;
+ background:radial-gradient(circle at center,#48213f,#160e19 75%);
+ display:flex;flex-direction:column;
+ align-items:center;justify-content:center;
+ transition:opacity .8s ease;
+}
+#splash img{
+ width:190px;height:190px;object-fit:contain;
+ border-radius:30px;
+ filter:drop-shadow(0 0 25px #e8a2d5);
+ animation:logoGlow 2s infinite alternate;
+}
+#splash h2{color:#f5c4df;text-align:center;margin-top:25px}
+#splash p{color:#e8c9df}
+#splash.hide{opacity:0;pointer-events:none}
+
+@keyframes logoGlow{
+ from{transform:scale(.96)}
+ to{transform:scale(1.04)}
 }
 
-/* AÇILIŞ EKRANI */
-#splash {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  background: radial-gradient(circle at center, #48213f, #160e19 75%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  transition: opacity .8s ease;
+main{
+ position:relative;width:100%;max-width:430px;
+ text-align:center;
+ background:linear-gradient(145deg,#2b192b,#19111e 65%,#241528);
+ border:1px solid #bd8a9f;border-radius:27px;
+ padding:30px 23px;
+ box-shadow:0 0 18px #d77ab333,0 0 45px #b56b9630;
+ overflow:hidden;
 }
 
-#splash img {
-  width: 190px;
-  height: 190px;
-  object-fit: contain;
-  border-radius: 30px;
-  filter: drop-shadow(0 0 25px #e8a2d5);
-  animation: logoGlow 2s infinite alternate;
+main:before,main:after{
+ position:absolute;color:#fff;opacity:.65;
+ font-size:25px;pointer-events:none;
+ text-shadow:0 0 12px #fff;
 }
+main:before{content:"❀";top:12px;left:15px}
+main:after{content:"❀";bottom:12px;right:15px}
 
-#splash h2 {
-  color: #f5c4df;
-  text-align: center;
-  margin-top: 25px;
-  text-shadow: 0 0 15px #d77ab3;
+h1{
+ font-size:32px;line-height:1.35;color:#f5c4df;
+ text-shadow:0 0 8px #e99acb,0 0 22px #c76ba7;
+ margin:8px 0 14px;letter-spacing:1px;
 }
+h2{color:#f5c4df;text-shadow:0 0 12px #d77ab3}
+h3{color:#f0c5dc;letter-spacing:.5px}
+p{color:#ddc8d9;line-height:1.6}
 
-#splash p {
-  color: #e8c9df;
+input,select,button{
+ width:100%;padding:15px;margin:9px 0;
+ border-radius:13px;font-size:16px;
 }
+input,select{
+ background:#130d17;color:white;
+ border:1px solid #95627f;outline:none;
+}
+input:focus,select:focus{
+ border-color:#f0b5d7;
+ box-shadow:0 0 13px #d77ab355;
+}
+button{
+ background:linear-gradient(110deg,#b65e91,#7954a4);
+ color:white;border:1px solid #e2a5ca;
+ font-weight:bold;cursor:pointer;
+ box-shadow:0 0 15px #b65e9140;
+ transition:transform .2s;
+}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.5;cursor:not-allowed}
 
-#splash.hide {
-  opacity: 0;
-  pointer-events: none;
+.panel{
+ margin-top:20px;padding:15px 12px 8px;
+ border:1px solid #79536e;border-radius:17px;
+ background:linear-gradient(145deg,#ffffff08,#00000012);
 }
+#waitingRoom{
+ border-color:#c18ca9;
+ box-shadow:0 0 15px #d77ab322;
+}
+#waitingRoomCode{
+ color:#f6c66d;letter-spacing:5px;
+ text-shadow:0 0 12px #e7b75b;
+}
+.player-card{
+ background:#38243a;border:1px solid #a66b91;
+ border-radius:11px;padding:12px;margin:8px 0;
+ color:#f5c4df;
+}
+#message{
+ min-height:42px;color:#f3c4df;line-height:1.5;
+}
+.hidden{display:none!important}
 
-@keyframes logoGlow {
-  from { transform: scale(.96); }
-  to { transform: scale(1.04); }
+.couple-signature{
+ color:#e9c58a;font-size:13px;
+ letter-spacing:5px;margin-bottom:18px;
+ text-shadow:0 0 12px #d6a75b;
 }
+.couple-signature span{
+ color:#f5c4df;font-size:18px;
+}
+.back-button{
+ width:auto;min-width:48px;
+ padding:9px 14px;margin:0 0 12px;
+ display:block;font-size:23px;
+}
+.menu-button{margin-top:15px}
 
-/* ANA KART */
-main {
-  position: relative;
-  width: 100%;
-  max-width: 430px;
-  text-align: center;
-  background:
-    linear-gradient(145deg, #2b192b, #19111e 65%, #241528);
-  border: 1px solid #bd8a9f;
-  border-radius: 27px;
-  padding: 30px 23px;
-  box-shadow:
-    0 0 18px #d77ab333,
-    0 0 45px #b56b9630,
-    inset 0 0 25px #e6a0d50b;
-  overflow: hidden;
+@media(max-width:380px){
+ main{padding:25px 16px}
+ h1{font-size:28px}
 }
-
-/* DEKORATİF IŞIKLAR */
-main::before,
-main::after {
-  position: absolute;
-  color: #fff;
-  opacity: .65;
-  font-size: 25px;
-  pointer-events: none;
-  text-shadow: 0 0 12px #fff;
-}
-
-main::before {
-  content: "❀";
-  top: 12px;
-  left: 15px;
-}
-
-main::after {
-  content: "❀";
-  bottom: 12px;
-  right: 15px;
-}
-
-/* BAŞLIK */
-h1 {
-  font-size: 32px;
-  line-height: 1.35;
-  color: #f5c4df;
-  text-shadow:
-    0 0 8px #e99acb,
-    0 0 22px #c76ba7;
-  margin: 8px 0 14px;
-  letter-spacing: 1px;
-}
-
-h2 {
-  color: #f5c4df;
-  text-shadow: 0 0 12px #d77ab3;
-}
-
-h3 {
-  color: #f0c5dc;
-  letter-spacing: .5px;
-}
-
-p {
-  color: #ddc8d9;
-  line-height: 1.6;
-}
-
-/* GİRİŞ ALANLARI */
-input,
-select,
-button {
-  width: 100%;
-  padding: 15px;
-  margin: 9px 0;
-  border-radius: 13px;
-  font-size: 16px;
-}
-
-input,
-select {
-  background: #130d17;
-  color: white;
-  border: 1px solid #95627f;
-  outline: none;
-  transition: .3s;
-}
-
-input:focus,
-select:focus {
-  border-color: #f0b5d7;
-  box-shadow: 0 0 13px #d77ab355;
-}
-
-/* BUTONLAR */
-button {
-  background: linear-gradient(110deg, #b65e91, #7954a4);
-  color: white;
-  border: 1px solid #e2a5ca;
-  font-weight: bold;
-  cursor: pointer;
-  box-shadow: 0 0 15px #b65e9140;
-  transition: transform .2s, box-shadow .2s;
-}
-
-button:active {
-  transform: scale(.97);
-  box-shadow: 0 0 22px #e99acb88;
-}
-
-/* PANELLER */
-.panel {
-  margin-top: 20px;
-  padding: 15px 12px 8px;
-  border: 1px solid #79536e;
-  border-radius: 17px;
-  background: linear-gradient(145deg, #ffffff08, #00000012);
-  box-shadow: inset 0 0 15px #e6a0d50a;
-}
-
-#waitingRoom {
-  border-color: #c18ca9;
-  box-shadow: 0 0 15px #d77ab322;
-}
-
-#waitingRoomCode {
-  color: #f6c66d;
-  letter-spacing: 5px;
-  text-shadow: 0 0 12px #e7b75b;
-}
-
-.player-card {
-  background: #38243a;
-  border: 1px solid #a66b91;
-  border-radius: 11px;
-  padding: 12px;
-  margin: 8px 0;
-  color: #f5c4df;
-}
-
-#message {
-  min-height: 42px;
-  color: #f3c4df;
-  line-height: 1.5;
-}
-
-.hidden {
-  display: none !important;
-}
-
-@media (max-width: 380px) {
-  main {
-    padding: 25px 16px;
-  }
-
-  h1 {
-    font-size: 28px;
-  }
-}
- .couple-signature {
-  color: #e9c58a;
-  font-family: Georgia, serif;
-  font-size: 13px;
-  letter-spacing: 5px;
-  margin-bottom: 18px;
-  text-shadow: 0 0 12px #d6a75b;
-}
-
-.couple-signature span {
-  color: #f5c4df;
-  font-size: 18px;
-  text-shadow: 0 0 12px #e99acb;
-}
-.mascot-row {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 25px;
-  margin: 12px auto 18px;
-}
-
-.mascot-row img {
-  width: 115px;
-  height: 125px;
-  object-fit: contain;
-  filter: drop-shadow(0 0 12px #dca5d5);
-  animation: mascotFloat 3s ease-in-out infinite alternate;
-}
-
-.rose-decoration {
-  position: absolute;
-  top: 12px;
-  right: 8px;
-  width: 85px;
-  height: 85px;
-  opacity: .85;
-  pointer-events: none;
-}
-
-.rose-decoration img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  filter: drop-shadow(0 0 10px #fff);
-}
- 
-@keyframes mascotFloat {
-  from { transform: translateY(0); }
-  to { transform: translateY(-7px); }
-}
- .mascot-image {
-  width: 100%;
-  max-width: 340px;
-  margin: 12px auto 18px;
-}
-
-   </style>
- 
+</style>
 </head>
+
 <body>
- <div id="splash">
-  <img src="./icon-512.png" alt="Baş Belası ve Ömür Törpüsü">
-  <h2>Baş Belası & Ömür Törpüsü</h2>
-  <p>Büyük Bir Fight'a Hazır Mısın???</p>
- </div>
+
+<div id="splash">
+ <img src="./icon-512.png" alt="Baş Belası ve Ömür Törpüsü">
+ <h2>Baş Belası & Ömür Törpüsü</h2>
+ <p>Büyük Bir Fight'a Hazır Mısın???</p>
+</div>
+
 <main>
- <div class="couple-signature">
-  BARAN <span>♡</span> ASLI
- </div>
- 
+
+<div class="couple-signature">
+ BARAN <span>♡</span> ASLI
+</div>
+
 <h1>Baş Belası<br>&<br>Ömür Törpüsü</h1>
 <p>Büyük Bir Fight'a Hazır Mısın???</p>
+
 <section id="login">
-<input id="password" type="password" placeholder="Oyun şifresi">
-<select id="player">
-<option value="">Oyuncunu seç</option>
-<option value="Baran">Baran</option>
-<option value="Aslı">Aslı</option>
-</select>
-<button onclick="login()">Giriş Yap</button>
+ <input id="password" type="password" placeholder="Oyun şifresi" autocomplete="current-password">
+ <input id="playerName" type="text" maxlength="30" placeholder="İsmini yaz" autocomplete="name">
+ <button id="loginButton" onclick="login()">Giriş Yap</button>
 </section>
 
 <section id="game" class="hidden">
@@ -323,425 +173,488 @@ button:active {
 <h2 id="welcome"></h2>
 
 <div id="mainMenu">
+ <h2>Oyun Dünyası</h2>
+ <p>Nasıl bir mücadeleye hazırsın?</p>
 
-  <h2>Oyun Dünyası</h2>
-  <p>Nasıl bir mücadeleye hazırsın?</p>
+ <div class="panel">
+  <h3>♡ Baran & Aslı ♡</h3>
+  <p>Birbirinizi ne kadar tanıyorsunuz?</p>
+  <button onclick="openMode('couple')">Özel Oda</button>
+ </div>
 
-  <div class="panel">
-    <h3>♡ Baran & Aslı ♡</h3>
-    <p>Birbirinizi ne kadar tanıyorsunuz?</p>
-    <button onclick="openMode('couple')">Özel Oda</button>
-  </div>
-
-  <div class="panel">
-    <h3>Arkadaşlarla Eğlence</h3>
-    <p>Ekibini topla, mücadeleye başla!</p>
-    <button onclick="openMode('friends')">Arkadaşlar Bölümü</button>
-  </div>
-
+ <div class="panel">
+  <h3>Arkadaşlarla Eğlence</h3>
+  <p>Ekibini topla, mücadeleye başla!</p>
+  <button onclick="openMode('friends')">Arkadaşlar Bölümü</button>
+ </div>
 </div>
 
 <div id="modeMenu" class="hidden">
+ <button class="back-button" onclick="backToMenu()" aria-label="Ana menüye dön">‹</button>
 
-  <h2 id="modeTitle"></h2>
-  <p id="modeDescription"></p>
+ <h2 id="modeTitle"></h2>
+ <p id="modeDescription"></p>
 
-  <div class="panel">
-    <h3>Oyun Türleri</h3>
-    <div id="gameTypes"></div>
-  </div>
+ <div class="panel">
+  <h3>Oyun Türleri</h3>
+  <div id="gameTypes"></div>
+ </div>
 
-  <div class="panel">
-    <h3>Oda Oluştur</h3>
-    <select id="maxPlayers">
-      <option value="2">2 Oyuncu</option>
-      <option value="3">3 Oyuncu</option>
-      <option value="4">4 Oyuncu</option>
-    </select>
-    <button onclick="createSelectedRoom()">Oyun Oluştur</button>
-  </div>
+ <div class="panel">
+  <h3>Oda Oluştur</h3>
+  <select id="maxPlayers">
+   <option value="2">2 Oyuncu</option>
+   <option value="3">3 Oyuncu</option>
+   <option value="4">4 Oyuncu</option>
+  </select>
+  <button onclick="createSelectedRoom()">Oyun Oluştur</button>
+ </div>
 
-  <div class="panel">
-    <h3>Odaya Katıl</h3>
-    <input id="roomCode" maxlength="6" placeholder="Oda kodu (şimdilik)">
-    <button onclick="joinRoom()">Odaya Katıl</button>
-  </div>
-
-  <button onclick="backToMenu()">Ana Menüye Dön</button>
-
+ <div class="panel">
+  <h3>Odaya Katıl</h3>
+  <input id="roomCode" maxlength="6" placeholder="6 haneli oda kodu">
+  <button onclick="joinRoom()">Odaya Katıl</button>
+ </div>
 </div>
 
 <div class="panel hidden" id="waitingRoom">
-  <h3>Oyun Bekleme Alanı</h3>
-  <p>Oda Kodun</p>
-  <h2 id="waitingRoomCode"></h2>
-  <h3>Oyuncular</h3>
-  <div id="playersList">
-    <p>Oyuncular bekleniyor...</p>
-  </div>
-  <p id="waitingStatus">Diğer oyuncu bekleniyor...</p>
+ <button class="back-button" onclick="leaveWaitingView()" aria-label="Menüye dön">‹</button>
+ <h3>Oyun Bekleme Alanı</h3>
+ <p>Oda Kodun</p>
+ <h2 id="waitingRoomCode"></h2>
+ <button onclick="copyRoomCode()">Oda Kodunu Kopyala</button>
+ <h3>Oyuncular</h3>
+ <div id="playersList">
+  <p>Oyuncular bekleniyor...</p>
+ </div>
+ <p id="waitingStatus">Diğer oyuncu bekleniyor...</p>
 </div>
 
 <p id="message"></p>
-
 </section>
 </main>
 
 <script>
-
 const SUPABASE_URL = "https://kqnwtvxrzejxvnwyyhhx.supabase.co";
 const SUPABASE_KEY = "sb_publishable_-L0wj_VXY4SXBxpRWbw_mA_IrBTn0U9";
 
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
 let currentPlayer = "";
- 
 let selectedMode = "";
 let selectedGameType = "";
+let waitingRoomInterval = null;
 
 const gameOptions = {
-  couple: [
-    {id:"knowledge", name:"Birbirimizi Ne Kadar Tanıyoruz?"},
-    {id:"truth", name:"Doğruluk mu Cesaret mi?"},
-    {id:"mixed", name:"Karışık Mücadele"}
-  ],
-  friends: [
-    {id:"general", name:"Genel Kültür"},
-    {id:"truth", name:"Doğruluk mu Cesaret mi?"},
-    {id:"knowledge", name:"Birbirimizi Ne Kadar Tanıyoruz?"},
-    {id:"mixed", name:"Karışık Mücadele"}
-  ]
+ couple:[
+  {id:"knowledge",name:"Birbirimizi Ne Kadar Tanıyoruz?"},
+  {id:"truth",name:"Doğruluk mu Cesaret mi?"},
+  {id:"mixed",name:"Karışık Mücadele"}
+ ],
+ friends:[
+  {id:"general",name:"Genel Kültür"},
+  {id:"truth",name:"Doğruluk mu Cesaret mi?"},
+  {id:"knowledge",name:"Birbirimizi Ne Kadar Tanıyoruz?"},
+  {id:"mixed",name:"Karışık Mücadele"}
+ ]
 };
 
-function openMode(mode) {
-  selectedMode = mode;
-
-  document.getElementById("mainMenu").classList.add("hidden");
-  document.getElementById("modeMenu").classList.remove("hidden");
-  document.getElementById("waitingRoom").classList.add("hidden");
-
-  document.getElementById("modeTitle").textContent =
-    mode === "couple" ? "Baran & Aslı" : "Arkadaşlarla Eğlence";
-
-  document.getElementById("modeDescription").textContent =
-    mode === "couple"
-      ? "Size özel oyunlar başlıyor."
-      : "Arkadaşlarını topla ve yarışmaya başla.";
-
-  document.getElementById("maxPlayers").value =
-    mode === "couple" ? "2" : "4";
-
-  document.getElementById("maxPlayers").disabled =
-    mode === "couple";
-
-  document.getElementById("gameTypes").innerHTML =
-    gameOptions[mode].map(game =>
-      `<button onclick="selectGameType('${game.id}',this)">
-        ${game.name}
-      </button>`
-    ).join("");
-
-  selectedGameType = "";
+function message(text){
+ document.getElementById("message").textContent=text;
 }
 
-function selectGameType(type, button) {
-  selectedGameType = type;
+function isReservedName(name){
+ const normalized=name.trim().toLocaleLowerCase("tr-TR");
+ return ["baran","aslı","asli"].includes(normalized);
+}
 
-  document.querySelectorAll("#gameTypes button").forEach(item => {
-    item.style.borderColor = "#e2a5ca";
-    item.style.boxShadow = "";
+function enterGame(player){
+ currentPlayer=player;
+
+ document.getElementById("login").classList.add("hidden");
+ document.getElementById("game").classList.remove("hidden");
+
+ if(player==="Baran"){
+  document.getElementById("welcome").textContent=
+   "Hoş geldin Ömür Törpüsü! Fight'a hazır mısın?";
+ }else if(player==="Aslı"){
+  document.getElementById("welcome").textContent=
+   "Hoş geldin Baş Belası! Fight'a hazır mısın?";
+ }else{
+  document.getElementById("welcome").textContent=
+   "Hoş geldin "+player+"! Fight'a hazır mısın?";
+ }
+
+ message("Giriş başarılı.");
+}
+
+async function login(){
+ const password=document.getElementById("password").value;
+ const player=document.getElementById("playerName").value.trim();
+ const button=document.getElementById("loginButton");
+
+ if(!password||!player){
+  message("Oyun şifresini ve ismini gir.");
+  return;
+ }
+
+ if(player.length>30){
+  message("İsim en fazla 30 karakter olabilir.");
+  return;
+ }
+
+ button.disabled=true;
+ message("Giriş kontrol ediliyor...");
+
+ try{
+  if(isReservedName(player)){
+   const rememberedPlayer=localStorage.getItem("remembered_player");
+   const token=localStorage.getItem("remembered_token");
+
+   if(!rememberedPlayer||!token||
+      rememberedPlayer!==player){
+    message("Bu isim yalnızca kayıtlı cihazından kullanılabilir.");
+    return;
+   }
+
+   const {data,error}=await db.rpc("verify_remembered_device",{
+    p_player_name:rememberedPlayer,
+    p_token:token
+   });
+
+   if(error||data!==true){
+    message("Kayıtlı cihaz doğrulanamadı.");
+    return;
+   }
+
+   enterGame(rememberedPlayer);
+   return;
+  }
+
+  const {data,error}=await db.rpc("verify_friends_access",{
+   p_password:password,
+   p_player_name:player
   });
 
-  button.style.borderColor = "#f6c66d";
-  button.style.boxShadow = "0 0 15px #f6c66d";
-}
-
-function backToMenu() {
-  document.getElementById("modeMenu").classList.add("hidden");
-  document.getElementById("mainMenu").classList.remove("hidden");
-}
-
-
-async function createSelectedRoom() {
-  if (!selectedMode || !selectedGameType) {
-    message("Önce bir oyun türü seç.");
-    return;
+  if(error){
+   message("Giriş hatası: "+error.message);
+   return;
   }
 
-  const maxPlayers = selectedMode === "couple"
-    ? 2
-    : Number(document.getElementById("maxPlayers").value);
-
-  const deviceToken = localStorage.getItem("remembered_token") || "";
-  const couplePassword = selectedMode === "couple"
-    ? (prompt("Özel oda şifresini gir:") || "")
-    : "";
-
-  if (selectedMode === "couple" && !couplePassword) {
-    message("Özel oda şifresi gerekli.");
-    return;
+  if(data!==true){
+   message("Şifre hatalı veya isim geçersiz.");
+   return;
   }
 
-  message("Oyun odası hazırlanıyor...");
+  currentPlayer=player;
+  enterGame(player);
 
-  const { data, error } = await db.rpc("create_game_room", {
-    p_player_name: currentPlayer,
-    p_room_type: selectedMode,
-    p_max_players: maxPlayers,
-    p_device_token: deviceToken || null,
-    p_couple_password: couplePassword || null
+ }catch(error){
+  message("Bağlantı hatası: "+error.message);
+ }finally{
+  button.disabled=false;
+ }
+}
+
+async function autoLogin(){
+ const player=localStorage.getItem("remembered_player");
+ const token=localStorage.getItem("remembered_token");
+
+ if(!player||!token)return;
+
+ if(!["Baran","Aslı"].includes(player))return;
+
+ try{
+  const {data,error}=await db.rpc("verify_remembered_device",{
+   p_player_name:player,
+   p_token:token
   });
 
-  if (error) {
-    message("Oda oluşturulamadı: " + error.message);
-    return;
+  if(!error&&data===true){
+   document.getElementById("playerName").value=player;
+   enterGame(player);
+  }
+ }catch(error){
+  console.error("Otomatik giriş kontrolü başarısız:",error);
+ }
+}
+
+function openMode(mode){
+ selectedMode=mode;
+
+ document.getElementById("mainMenu").classList.add("hidden");
+ document.getElementById("modeMenu").classList.remove("hidden");
+ document.getElementById("waitingRoom").classList.add("hidden");
+
+ document.getElementById("modeTitle").textContent=
+  mode==="couple"?"Baran & Aslı":"Arkadaşlarla Eğlence";
+
+ document.getElementById("modeDescription").textContent=
+  mode==="couple"
+   ?"Size özel oyunlar başlıyor."
+   :"Arkadaşlarını topla ve yarışmaya başla.";
+
+ document.getElementById("maxPlayers").value=
+  mode==="couple"?"2":"4";
+
+ document.getElementById("maxPlayers").disabled=
+  mode==="couple";
+
+ document.getElementById("gameTypes").innerHTML=
+  gameOptions[mode].map(game=>
+   `<button onclick="selectGameType('${game.id}',this)">${game.name}</button>`
+  ).join("");
+
+ selectedGameType="";
+ message("");
+}
+
+function selectGameType(type,button){
+ selectedGameType=type;
+
+ document.querySelectorAll("#gameTypes button").forEach(item=>{
+  item.style.borderColor="#e2a5ca";
+  item.style.boxShadow="";
+ });
+
+ button.style.borderColor="#f6c66d";
+ button.style.boxShadow="0 0 15px #f6c66d";
+}
+
+function backToMenu(){
+ stopWaitingRefresh();
+
+ document.getElementById("modeMenu").classList.add("hidden");
+ document.getElementById("waitingRoom").classList.add("hidden");
+ document.getElementById("mainMenu").classList.remove("hidden");
+
+ message("");
+}
+
+function leaveWaitingView(){
+ stopWaitingRefresh();
+
+ document.getElementById("waitingRoom").classList.add("hidden");
+ document.getElementById("mainMenu").classList.remove("hidden");
+
+ message("Bekleme ekranından çıktın. Oda kaydı sunucuda kalabilir.");
+}
+
+function stopWaitingRefresh(){
+ if(waitingRoomInterval){
+  clearInterval(waitingRoomInterval);
+  waitingRoomInterval=null;
+ }
+}
+
+async function createSelectedRoom(){
+ if(!selectedMode||!selectedGameType){
+  message("Önce bir oyun türü seç.");
+  return;
+ }
+
+ const maxPlayers=selectedMode==="couple"
+  ?2:Number(document.getElementById("maxPlayers").value);
+
+ const deviceToken=localStorage.getItem("remembered_token")||"";
+
+ const couplePassword=selectedMode==="couple"
+  ?(prompt("Özel oda şifresini gir:")||"")
+  :"";
+
+ if(selectedMode==="couple"&&!couplePassword){
+  message("Özel oda şifresi gerekli.");
+  return;
+ }
+
+ message("Oyun odası hazırlanıyor...");
+
+ try{
+  const {data,error}=await db.rpc("create_game_room",{
+   p_player_name:currentPlayer,
+   p_room_type:selectedMode,
+   p_max_players:maxPlayers,
+   p_device_token:selectedMode==="couple"?deviceToken:null,
+   p_couple_password:selectedMode==="couple"?couplePassword:null
+  });
+
+  if(error){
+   message("Oda oluşturulamadı: "+error.message);
+   return;
   }
 
-  const room = Array.isArray(data) ? data[0] : data;
+  const room=Array.isArray(data)?data[0]:data;
 
-  sessionStorage.setItem("player_id", room.player_id);
-  sessionStorage.setItem("player_token", room.player_token);
-  sessionStorage.setItem("room_id", room.room_id);
-  sessionStorage.setItem("room_code", room.room_code);
-  sessionStorage.setItem("selected_mode", selectedMode);
-  sessionStorage.setItem("selected_game_type", selectedGameType);
-  sessionStorage.setItem("max_players", maxPlayers);
+  sessionStorage.setItem("player_id",room.player_id);
+  sessionStorage.setItem("player_token",room.player_token);
+  sessionStorage.setItem("room_id",room.room_id);
+  sessionStorage.setItem("room_code",room.room_code);
+  sessionStorage.setItem("selected_mode",selectedMode);
+  sessionStorage.setItem("selected_game_type",selectedGameType);
+  sessionStorage.setItem("max_players",String(maxPlayers));
 
   showWaitingRoom(room.room_code);
   message("Odan hazır. Diğer oyuncular bekleniyor.");
+
+ }catch(error){
+  message("Bağlantı hatası: "+error.message);
+ }
 }
- 
-function message(text) {
-  document.getElementById("message").textContent = text;
-}
 
-function enterGame(player) {
-  currentPlayer = player;
+async function joinRoom(){
+ const code=document.getElementById("roomCode").value.trim();
 
-  document.getElementById("login").classList.add("hidden");
-  document.getElementById("game").classList.remove("hidden");
+ if(!selectedMode){
+  message("Önce oyun bölümünü seç.");
+  return;
+ }
 
-  document.getElementById("welcome").textContent =
-    player === "Baran"
-      ? "Hoş geldin Ömür Törpüsü! Fight'a hazır mısın?"
-      : "Hoş geldin Baş Belası! Fight'a hazır mısın?";
+ if(!selectedGameType){
+  message("Önce bir oyun türü seç.");
+  return;
+ }
 
-  message("Giriş başarılı.");
-}
- 
+ if(!/^\d{6}$/.test(code)){
+  message("6 haneli oda kodunu gir.");
+  return;
+ }
 
-async function login() { 
-  const password = document.getElementById("password").value;
-  const player = document.getElementById("player").value;
+ const deviceToken=localStorage.getItem("remembered_token")||"";
 
-  if (!password || !player) {
-    message("Şifreyi ve oyuncunu seç.");
-    return;
-  }
+ const couplePassword=selectedMode==="couple"
+  ?(prompt("Özel oda şifresini gir:")||"")
+  :"";
 
-  message("Kontrol ediliyor...");
+ if(selectedMode==="couple"&&!couplePassword){
+  message("Özel oda şifresi gerekli.");
+  return;
+ }
 
-  const { data, error } = await db.rpc("verify_game_access", {
-    p_password: password,
-    p_player_name: player
+ message("Odaya katılınıyor...");
+
+ try{
+  const {data,error}=await db.rpc("join_game_room",{
+   p_room_code:code,
+   p_player_name:currentPlayer,
+   p_device_token:selectedMode==="couple"?deviceToken:null,
+   p_couple_password:selectedMode==="couple"?couplePassword:null
   });
 
-  if (error) {
-    message("Giriş hatası: " + error.message);
-    return;
+  if(error){
+   message("Katılım başarısız: "+error.message);
+   return;
   }
 
-  if (data !== true) {
-    message("Şifre hatalı.");
-    return;
-  }
+  const room=Array.isArray(data)?data[0]:data;
 
-  const { data: token, error: tokenError } = await db.rpc(
-    "create_remembered_device",
-    {
-      p_password: password,
-      p_player_name: player
-    }
-  );
-
-  if (tokenError || !token) {
-    message("Giriş başarılı ancak cihaz hatırlanamadı.");
-    enterGame(player);
-    return;
-  }
-
-  localStorage.setItem("remembered_player", player);
-  localStorage.setItem("remembered_token", token);
-
-  enterGame(player);
-}
-
-async function autoLogin() {
-  const player = localStorage.getItem("remembered_player");
-  const token = localStorage.getItem("remembered_token");
-
-  if (!player || !token) return;
-
-  const { data, error } = await db.rpc(
-    "verify_remembered_device",
-    {
-      p_player_name: player,
-      p_token: token
-    }
-  );
-
-  if (!error && data === true) {
-    enterGame(player);
-  } else {
-    localStorage.removeItem("remembered_player");
-    localStorage.removeItem("remembered_token");
-  }
-}
-
-
-let waitingRoomInterval = null;
-
-function showWaitingRoom(roomCode) {
-   document.getElementById("modeMenu").classList.add("hidden");
-  document.getElementById("mainMenu").classList.add("hidden");
-  document.getElementById("waitingRoom").classList.remove("hidden");
-
-  document.getElementById("waitingRoomCode").textContent = roomCode;
-
-  refreshWaitingRoom();
-
-  if (waitingRoomInterval) {
-    clearInterval(waitingRoomInterval);
-  }
-
-  waitingRoomInterval = setInterval(refreshWaitingRoom, 3000);
-}
- 
-
-
-autoLogin();
- 
-
-async function createRoom(){
- message("Oda oluşturuluyor...");
- const {data,error}=await db.rpc("create_game_room",{
-  p_player_name:currentPlayer,
-  p_room_type:"couple",
-  p_max_players:2
- });
- if(error){message("Oda oluşturulamadı: "+error.message);return;}
-
- const room=Array.isArray(data)?data[0]:data;
- sessionStorage.setItem("player_id",room.player_id);
- sessionStorage.setItem("player_token",room.player_token);
- sessionStorage.setItem("room_id",room.room_id);
- sessionStorage.setItem("room_code",room.room_code);
-
- showWaitingRoom(room.room_code);
- message("Odan oluşturuldu! Kodu Aslı ile paylaş.");
-}
- 
-
-
-async function joinRoom() {
-  const code = document.getElementById("roomCode").value.trim();
-
-  if (code.length !== 6) {
-    message("6 haneli oda kodunu gir.");
-    return;
-  }
-
-  const deviceToken = localStorage.getItem("remembered_token") || "";
-  const couplePassword = selectedMode === "couple"
-    ? (prompt("Özel oda şifresini gir:") || "")
-    : "";
-
-  if (selectedMode === "couple" && !couplePassword) {
-    message("Özel oda şifresi gerekli.");
-    return;
-  }
-
-  message("Odaya katılınıyor...");
-
-  const { data, error } = await db.rpc("join_game_room", {
-    p_room_code: code,
-    p_player_name: currentPlayer,
-    p_device_token: deviceToken || null,
-    p_couple_password: couplePassword || null
-  });
-
-  if (error) {
-    message("Katılım başarısız: " + error.message);
-    return;
-  }
-
-  const room = Array.isArray(data) ? data[0] : data;
-
-  sessionStorage.setItem("player_id", room.player_id);
-  sessionStorage.setItem("player_token", room.player_token);
-  sessionStorage.setItem("room_id", room.room_id);
-  sessionStorage.setItem("room_code", code);
-  sessionStorage.setItem("selected_mode", selectedMode);
-  sessionStorage.setItem("selected_game_type", selectedGameType);
+  sessionStorage.setItem("player_id",room.player_id);
+  sessionStorage.setItem("player_token",room.player_token);
+  sessionStorage.setItem("room_id",room.room_id);
+  sessionStorage.setItem("room_code",code);
+  sessionStorage.setItem("selected_mode",selectedMode);
+  sessionStorage.setItem("selected_game_type",selectedGameType);
 
   showWaitingRoom(code);
   message("Odaya katıldın!");
+
+ }catch(error){
+  message("Bağlantı hatası: "+error.message);
+ }
 }
 
-async function refreshWaitingRoom() {
-  const playerId = sessionStorage.getItem("player_id");
-  const playerToken = sessionStorage.getItem("player_token");
+function showWaitingRoom(roomCode){
+ document.getElementById("modeMenu").classList.add("hidden");
+ document.getElementById("mainMenu").classList.add("hidden");
+ document.getElementById("waitingRoom").classList.remove("hidden");
 
-  if (!playerId || !playerToken) return;
+ document.getElementById("waitingRoomCode").textContent=roomCode;
 
-  const { data, error } = await db.rpc("get_room_players", {
-    p_player_id: playerId,
-    p_player_token: playerToken
+ refreshWaitingRoom();
+ stopWaitingRefresh();
+
+ waitingRoomInterval=setInterval(refreshWaitingRoom,3000);
+}
+
+async function refreshWaitingRoom(){
+ const playerId=sessionStorage.getItem("player_id");
+ const playerToken=sessionStorage.getItem("player_token");
+
+ if(!playerId||!playerToken)return;
+
+ try{
+  const {data,error}=await db.rpc("get_room_players",{
+   p_player_id:playerId,
+   p_player_token:playerToken
   });
 
-  if (error) {
-    message("Oyuncular yüklenemedi: " + error.message);
-    return;
+  if(error){
+   message("Oyuncular yüklenemedi: "+error.message);
+   return;
   }
- 
-  const players = data.players || [];
 
-  document.getElementById("playersList").innerHTML =
-    players.map(p =>
-      "<div class='player-card'>" + p.player_name + "</div>"
-    ).join("");
+  const players=data.players||[];
 
-  document.getElementById("waitingStatus").textContent =
-    players.length >= Number(sessionStorage.getItem("max_players") || 2)
-  ? "Bütün oyuncular hazır!"
-  : "Diğer oyuncular bekleniyor...";
+  document.getElementById("playersList").innerHTML=
+   players.map(p=>
+    "<div class='player-card'></div>"
+   ).join("");
 
-}
-</script>
- 
-<script>
-window.addEventListener("load", () => {
-  setTimeout(() => {
-    const splash = document.getElementById("splash");
-    if (!splash) return;
-
-    splash.classList.add("hide");
-
-    setTimeout(() => {
-      splash.remove();
-    }, 800);
-  }, 2500);
-});
-</script>
- 
- 
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js")
-      .then(() => console.log("Uygulama hazır"))
-      .catch(error => console.error("Kurulum hatası:", error));
+  document.querySelectorAll("#playersList .player-card").forEach((element,index)=>{
+   element.textContent=players[index].player_name;
   });
+
+  const maxPlayers=Number(
+   sessionStorage.getItem("max_players")||
+   (sessionStorage.getItem("selected_mode")==="couple"?2:4)
+  );
+
+  document.getElementById("waitingStatus").textContent=
+   players.length>=maxPlayers
+    ?"Bütün oyuncular hazır!"
+    :"Diğer oyuncular bekleniyor...";
+
+ }catch(error){
+  message("Bekleme odası bağlantı hatası: "+error.message);
+ }
+}
+
+function copyRoomCode(){
+ const code=sessionStorage.getItem("room_code");
+ if(!code)return;
+
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(code)
+   .then(()=>message("Oda kodu kopyalandı."))
+   .catch(()=>message("Kod: "+code));
+ }else{
+  message("Oda kodun: "+code);
+ }
+}
+
+document.addEventListener("DOMContentLoaded",()=>{
+ autoLogin();
+
+ const splash=document.getElementById("splash");
+
+ setTimeout(()=>{
+  if(!splash)return;
+  splash.classList.add("hide");
+  setTimeout(()=>splash.remove(),800);
+ },2500);
+});
+
+window.addEventListener("pagehide",()=>{
+ stopWaitingRefresh();
+});
+
+if("serviceWorker"in navigator){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./sw.js")
+   .then(()=>console.log("Uygulama hazır"))
+   .catch(error=>console.error("Kurulum hatası:",error));
+ });
 }
 </script>
+
 </body>
 </html>
