@@ -394,6 +394,110 @@ const SUPABASE_KEY = "sb_publishable_-L0wj_VXY4SXBxpRWbw_mA_IrBTn0U9";
 
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let currentPlayer = "";
+ 
+let selectedMode = "";
+let selectedGameType = "";
+
+const gameOptions = {
+  couple: [
+    {id:"knowledge", name:"Birbirimizi Ne Kadar Tanıyoruz?"},
+    {id:"truth", name:"Doğruluk mu Cesaret mi?"},
+    {id:"mixed", name:"Karışık Mücadele"}
+  ],
+  friends: [
+    {id:"general", name:"Genel Kültür"},
+    {id:"truth", name:"Doğruluk mu Cesaret mi?"},
+    {id:"knowledge", name:"Birbirimizi Ne Kadar Tanıyoruz?"},
+    {id:"mixed", name:"Karışık Mücadele"}
+  ]
+};
+
+function openMode(mode) {
+  selectedMode = mode;
+
+  document.getElementById("mainMenu").classList.add("hidden");
+  document.getElementById("modeMenu").classList.remove("hidden");
+  document.getElementById("waitingRoom").classList.add("hidden");
+
+  document.getElementById("modeTitle").textContent =
+    mode === "couple" ? "Baran & Aslı" : "Arkadaşlarla Eğlence";
+
+  document.getElementById("modeDescription").textContent =
+    mode === "couple"
+      ? "Size özel oyunlar başlıyor."
+      : "Arkadaşlarını topla ve yarışmaya başla.";
+
+  document.getElementById("maxPlayers").value =
+    mode === "couple" ? "2" : "4";
+
+  document.getElementById("maxPlayers").disabled =
+    mode === "couple";
+
+  document.getElementById("gameTypes").innerHTML =
+    gameOptions[mode].map(game =>
+      `<button onclick="selectGameType('${game.id}',this)">
+        ${game.name}
+      </button>`
+    ).join("");
+
+  selectedGameType = "";
+}
+
+function selectGameType(type, button) {
+  selectedGameType = type;
+
+  document.querySelectorAll("#gameTypes button").forEach(item => {
+    item.style.borderColor = "#e2a5ca";
+    item.style.boxShadow = "";
+  });
+
+  button.style.borderColor = "#f6c66d";
+  button.style.boxShadow = "0 0 15px #f6c66d";
+}
+
+function backToMenu() {
+  document.getElementById("modeMenu").classList.add("hidden");
+  document.getElementById("mainMenu").classList.remove("hidden");
+}
+
+async function createSelectedRoom() {
+  if (!selectedMode || !selectedGameType) {
+    message("Önce bir oyun türü seç.");
+    return;
+  }
+
+  const maxPlayers =
+    selectedMode === "couple"
+      ? 2
+      : Number(document.getElementById("maxPlayers").value);
+
+  message("Oyun odası hazırlanıyor...");
+
+  const {data,error} = await db.rpc("create_game_room", {
+    p_player_name: currentPlayer,
+    p_room_type: selectedMode,
+    p_max_players: maxPlayers
+  });
+
+  if (error) {
+    message("Oda oluşturulamadı: " + error.message);
+    return;
+  }
+
+  const room = Array.isArray(data) ? data[0] : data;
+
+  sessionStorage.setItem("player_id",room.player_id);
+  sessionStorage.setItem("player_token",room.player_token);
+  sessionStorage.setItem("room_id",room.room_id);
+  sessionStorage.setItem("room_code",room.room_code);
+  sessionStorage.setItem("selected_mode",selectedMode);
+  sessionStorage.setItem("selected_game_type",selectedGameType);
+ sessionStorage.setItem("max_players",maxPlayers);
+
+  showWaitingRoom(room.room_code);
+  message("Odan hazır. Diğer oyuncular bekleniyor.");
+}
+ 
 
 function message(text){
  document.getElementById("message").textContent=text;
@@ -483,6 +587,8 @@ async function autoLogin() {
 let waitingRoomInterval = null;
 
 function showWaitingRoom(roomCode) {
+   document.getElementById("modeMenu").classList.add("hidden");
+  document.getElementById("mainMenu").classList.add("hidden");
   document.getElementById("waitingRoom").classList.remove("hidden");
 
   document.getElementById("waitingRoomCode").textContent = roomCode;
@@ -566,9 +672,9 @@ async function refreshWaitingRoom() {
     ).join("");
 
   document.getElementById("waitingStatus").textContent =
-    players.length >= 2
-      ? "İkiniz de hazırsınız!"
-      : "Diğer oyuncu bekleniyor...";
+    players.length >= Number(sessionStorage.getItem("max_players") || 2)
+  ? "Bütün oyuncular hazır!"
+  : "Diğer oyuncular bekleniyor...";
 
 }
 </script>
