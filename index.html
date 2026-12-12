@@ -623,48 +623,51 @@ async function createRoom(){
 }
  
 
-async function joinRoom(){
- const code=document.getElementById("roomCode").value.trim();
- if(code.length!==6){
-  message("6 haneli oda kodunu gir.");
-  return;
- }
 
- const deviceToken=localStorage.getItem("remembered_token") || "";
- const couplePassword=selectedMode==="couple"
-  ? (prompt("Özel oda şifresini gir:") || "")
-  : "";
+async function joinRoom() {
+  const code = document.getElementById("roomCode").value.trim();
 
- if(selectedMode==="couple" && !couplePassword){
-  message("Özel oda şifresi gerekli.");
-  return;
- }
+  if (code.length !== 6) {
+    message("6 haneli oda kodunu gir.");
+    return;
+  }
 
- message("Odaya katılınıyor...");
+  const deviceToken = localStorage.getItem("remembered_token") || "";
+  const couplePassword = selectedMode === "couple"
+    ? (prompt("Özel oda şifresini gir:") || "")
+    : "";
 
- const {data,error}=await db.rpc("join_game_room",{
-  p_room_code:code,
-  p_player_name:currentPlayer,
-  p_device_token:deviceToken || null,
-  p_couple_password:couplePassword || null
- });
+  if (selectedMode === "couple" && !couplePassword) {
+    message("Özel oda şifresi gerekli.");
+    return;
+  }
 
- if(error){
-  message("Katılım başarısız: "+error.message);
-  return;
- }
+  message("Odaya katılınıyor...");
 
- const room=Array.isArray(data)?data[0]:data;
+  const { data, error } = await db.rpc("join_game_room", {
+    p_room_code: code,
+    p_player_name: currentPlayer,
+    p_device_token: deviceToken || null,
+    p_couple_password: couplePassword || null
+  });
 
- sessionStorage.setItem("player_id",room.player_id);
- sessionStorage.setItem("player_token",room.player_token);
- sessionStorage.setItem("room_id",room.room_id);
- sessionStorage.setItem("room_code",code);
+  if (error) {
+    message("Katılım başarısız: " + error.message);
+    return;
+  }
 
- showWaitingRoom(code);
- message("Odaya katıldın!");
+  const room = Array.isArray(data) ? data[0] : data;
+
+  sessionStorage.setItem("player_id", room.player_id);
+  sessionStorage.setItem("player_token", room.player_token);
+  sessionStorage.setItem("room_id", room.room_id);
+  sessionStorage.setItem("room_code", code);
+  sessionStorage.setItem("selected_mode", selectedMode);
+  sessionStorage.setItem("selected_game_type", selectedGameType);
+
+  showWaitingRoom(code);
+  message("Odaya katıldın!");
 }
- 
 
 async function refreshWaitingRoom() {
   const playerId = sessionStorage.getItem("player_id");
