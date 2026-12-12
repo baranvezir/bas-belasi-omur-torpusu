@@ -510,6 +510,24 @@ async function createSelectedRoom() {
   message("Odan hazır. Diğer oyuncular bekleniyor.");
 }
  
+function message(text) {
+  document.getElementById("message").textContent = text;
+}
+
+function enterGame(player) {
+  currentPlayer = player;
+
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("game").classList.remove("hidden");
+
+  document.getElementById("welcome").textContent =
+    player === "Baran"
+      ? "Hoş geldin Ömür Törpüsü! Fight'a hazır mısın?"
+      : "Hoş geldin Baş Belası! Fight'a hazır mısın?";
+
+  message("Giriş başarılı.");
+}
+ 
 
 async function login() { 
   const password = document.getElementById("password").value;
