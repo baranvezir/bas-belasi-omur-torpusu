@@ -256,4 +256,91 @@ async function refreshLobbies(){
   $('lobbyList').innerHTML=arr.map(l=>{
    const id=l.room_id||l.id,count=l.player_count??l.players?.length??0,max=l.max_players||4;
    const names=(l.players||[]).map(p=>esc(p.player_name)).join(', ');
-   return `<div class="lobby-card"><div><b>Arkadaş Lobisi</b></div><div class="muted">${count}/${max} oyuncu · ${esc(l.game_mode||'Karışık')}</div><div class="muted">${names||'Oyuncular bekleniyor'}</div><button onclick="joinFriendsLobby('${esc(id)}')">Lobiye Katıl</button>
+   return `<div class="lobby-card"><div><b>Arkadaş Lobisi</b></div><div class="muted">${count}/${max} oyuncu · ${esc(l.game_mode||'Karışık')}</div><div class="muted">${names||'Oyuncular bekleniyor'}</div><button onclick="joinFriendsLobby('${esc(id)}')">Lobiye Katıl</></div>`;
+  }).join('');
+ }catch(e){$('lobbyList').innerHTML='<p class="muted">Lobiler yüklenemedi.</p>';}
+ finally{lobbyBusy=false;}
+}
+async function joinFriendsLobby(id){
+ if(busy||!id)return;setBusy(true);say('Lobiye katılınıyor...');
+ try{
+  const r=await db.rpc('join_lobby',{p_room_id:id,p_player_name:currentPlayer,p_session_token:sessionToken});
+  if(r.error)throw new Error('Lobiye katılınamadı: '+r.error.message);
+  lobbyId=id;isHost=false;isReady=false;saveLobbySession('friends');stopLobbyPolling();showWaiting();
+ }catch(e){say(e.message||String(e));}
+ finally{setBusy(false);}
+}
+function showWaiting(){
+ stopLobbyPolling();showScreen('waitingRoom');
+ $('lobbyModeLabel').textContent=(sessionStorage.getItem('active_lobby_mode')==='couple'?'Özel Lobi':'Arkadaş Lobisi')+' · '+(selectedGameType||'Karışık');
+ $('readyButton').textContent=isReady?'Hazır Değilim':'Hazırım';
+ $('startButton').classList.toggle('hidden',!isHost||sessionStorage.getItem('active_lobby_mode')==='couple');
+ say('Lobiye bağlandın.');refreshLobbyState();stopWaitingPolling();waitingTimer=setInterval(refreshLobbyState,5000);
+}
+async function refreshLobbyState(){
+ if(!db||!lobbyId||!sessionToken)return;
+ try{
+  const r=await db.rpc('get_lobby_state',{p_room_id:lobbyId,p_player_name:currentPlayer,p_session_token:sessionToken});
+  if(r.error){$('waitingStatus').textContent='Lobi bilgisi yenilenemedi: '+r.error.message;return;}
+  let d=r.data;if(Array.isArray(d))d=d[0]||{};if(typeof d==='string'){try{d=JSON.parse(d);}catch(_){}}
+  const players=Array.isArray(d?.players)?d.players:(Array.isArray(d?.room?.players)?d.room.players:[]);
+  const room=d?.room||d;
+  if(room?.game_mode){selectedGameType=room.game_mode;$('lobbyModeLabel').textContent=(room.room_type==='couple'?'Özel Lobi':'Arkadaş Lobisi')+' · '+room.game_mode;}
+  if(players.length){
+   $('playersList').innerHTML=players.map(p=>`<div class="player-card"><span>${esc(p.player_name||p.name||'Oyuncu')}</span><span class="status">${p.is_ready?'Hazır':'Bekliyor'}</span></div>`).join('');
+  }else{$('playersList').innerHTML='<p class="muted">Oyuncu bilgisi bekleniyor...</p>';}
+  const status=room?.status||d?.status||'waiting';
+  const max=room?.max_players||2;
+  $('lobbyHeadline').textContent=`${players.length}/${max} oyuncu lobide.`;
+  if(status==='playing'||status==='started'){
+   stopWaitingPolling();showScreen('gameScreen');$('gameStatus').textContent='Lobi başlatıldı. Soru turu sunucu tarafındaki güvenli tur kaydı tamamlanınca etkinleşecek.';return;
+  }
+  const readyCount=players.filter(p=>p.is_ready===true).length;
+  $('waitingStatus').textContent=players.length<max?'Diğer oyuncu bekleniyor...':`${readyCount}/${players.length} oyuncu hazır.`;
+  const me=players.find(p=>(p.player_name||'').toLocaleLowerCase('tr-TR')===currentPlayer.toLocaleLowerCase('tr-TR'));
+  if(me&&typeof me.is_ready==='boolean')isReady=me.is_ready;
+  $('readyButton').textContent=isReady?'Hazır Değilim':'Hazırım';
+  if(isHost&&sessionStorage.getItem('active_lobby_mode')==='friends')$('startButton').classList.toggle('hidden',!(players.length>=2&&readyCount===players.length));
+ }catch(e){console.warn('Lobi durumu:',e);}
+}
+async function toggleReady(){
+ if(busy||!lobbyId)return;setBusy(true);say('Hazır durumun güncelleniyor...');
+ try{
+  const next=!isReady;
+  const r=await db.rpc('set_lobby_ready',{p_room_id:lobbyId,p_player_name:currentPlayer,p_session_token:sessionToken,p_ready:next});
+  if(r.error)throw new Error('Hazır durumu değiştirilemedi: '+r.error.message);
+  isReady=next;$('readyButton').textContent=isReady?'Hazır Değilim':'Hazırım';say(isReady?'Hazır durumuna geçtin.':'Hazır durumunu geri aldın.');
+  await refreshLobbyState();
+ }catch(e){say(e.message||String(e));}
+ finally{setBusy(false);}
+}
+async function startLobbyNow(){
+ if(busy||!lobbyId)return;setBusy(true);say('Oyun başlatılıyor...');
+ try{
+  const r=await db.rpc('start_lobby',{p_room_id:lobbyId,p_player_name:currentPlayer,p_session_token:sessionToken});
+  if(r.error)throw new Error('Oyun başlatılamadı: '+r.error.message);
+  stopWaitingPolling();showScreen('gameScreen');$('gameStatus').textContent='Lobi başlatıldı. Soru turu ekranı henüz etkinleştirilmedi.';
+ }catch(e){say(e.message||String(e));}
+ finally{setBusy(false);}
+}
+async function leaveLobbyNow(){
+ if(!lobbyId)return;setBusy(true);say('Lobiden ayrılınıyor...');
+ try{
+  const r=await db.rpc('leave_lobby',{p_room_id:lobbyId,p_player_name:currentPlayer,p_session_token:sessionToken});
+  if(r.error)throw new Error('Lobiden ayrılamadın: '+r.error.message);
+  clearLobbyState();showScreen('modeMenu');say('Lobiden ayrıldın.');
+  if(selectedMode==='friends'){refreshLobbies();lobbyTimer=setInterval(refreshLobbies,15000);}
+ }catch(e){say(e.message||String(e));}
+ finally{setBusy(false);}
+}
+function clearLobbyState(){
+ stopWaitingPolling();lobbyId='';isReady=false;isHost=false;
+ ['active_lobby_id','active_lobby_mode','active_lobby_game'].forEach(k=>sessionStorage.removeItem(k));
+}
+function backFromWaiting(){leaveLobbyNow();}
+function returnFromGame(){if(lobbyId){leaveLobbyNow();return;}showScreen('mainMenu');}
+window.addEventListener('beforeunload',()=>{stopPresence();stopLobbyPolling();stopWaitingPolling();});
+window.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
