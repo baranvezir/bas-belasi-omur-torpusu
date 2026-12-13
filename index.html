@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -47,16 +48,24 @@ input:focus,select:focus{border-color:#f0b5d7;box-shadow:0 0 13px #d77ab355}
 .score-line{display:flex;justify-content:space-between;gap:10px;padding:8px;border-bottom:1px solid #79536e;color:var(--muted)}
 #answerInput{min-height:90px;resize:vertical}
 #splash{position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at center,#48213f,#160e19 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .7s ease}
-#splash .mark{font-size:76px;color:white;text-shadow:0 0 24px white;animation:glow 2s infinite alternate}
+#splash .logo{width:156px;height:156px;object-fit:contain;border-radius:28px;filter:drop-shadow(0 0 24px #e8a2d5);animation:glow 2s infinite alternate}
+#splash .logo-fallback,.brand-logo-fallback{display:none;place-items:center;width:156px;height:156px;border:2px solid #f2c1dc;border-radius:32px;background:linear-gradient(145deg,#6b315d,#25152e);color:#ffe2f2;font-size:54px;font-weight:bold;letter-spacing:-5px;text-shadow:0 0 18px #ffb7e2;box-shadow:0 0 28px #e8a2d588}
 #splash h2{margin-top:20px}#splash p{color:#e8c9df}
+#splash .loading-line{width:150px;height:4px;margin-top:24px;border-radius:8px;background:#ffffff25;overflow:hidden}
+#splash .loading-line:after{content:'';display:block;width:42%;height:100%;border-radius:8px;background:linear-gradient(90deg,#f2c1dc,#e9c58a);animation:loadingMove 1.2s ease-in-out infinite}
+.brand-logo{display:block;width:74px;height:74px;object-fit:contain;margin:0 auto 12px;border-radius:18px;filter:drop-shadow(0 0 14px #e8a2d588)}
+.brand-logo-fallback{width:74px;height:74px;margin:0 auto 12px;font-size:27px;border-radius:18px;letter-spacing:-3px}
+#splash.hide{opacity:0;pointer-events:none;visibility:hidden}
 #splash.hide{opacity:0;pointer-events:none;visibility:hidden}
 @keyframes glow{to{transform:scale(1.04)}}
+@keyframes loadingMove{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
 @media(max-width:380px){main{padding:23px 15px}button{padding:13px 9px}}
 </style>
 </head>
 <body>
-<div id="splash"><div class="mark">❀</div><h2>Baş Belası & Ömür Törpüsü</h2><p>Büyük Bir Fight'a Hazır Mısın???</p></div>
+<div id="splash"><img class="logo" src="./icon-512.png" alt="Baş Belası ve Ömür Törpüsü logosu" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><div class="logo-fallback">B<span style="color:#e9c58a">&</span>A</div><h2>Baş Belası & Ömür Törpüsü</h2><p>Büyük Bir Fight'a Hazır Mısın???</p><div class="loading-line" aria-label="Yükleniyor"></div></div>
 <main>
+<img class="brand-logo" src="./icon-512.png" alt="Baş Belası ve Ömür Törpüsü logosu" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><div class="brand-logo-fallback">B<span style="color:#e9c58a">&</span>A</div>
 <div class="signature">BARAN <span>♡</span> ASLI</div>
 <h1>Baş Belası<br>&<br>Ömür Törpüsü</h1>
 <p>Büyük Bir Fight'a Hazır Mısın???</p>
@@ -129,7 +138,7 @@ function asArray(d){if(Array.isArray(d))return d;if(Array.isArray(d?.players))re
 function hideSplash(){const s=$('splash');if(s){s.classList.add('hide');setTimeout(()=>s.remove(),900);}}
 function loadScript(src){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.async=true;s.onload=resolve;s.onerror=()=>reject(new Error('Supabase kütüphanesi indirilemedi'));document.head.appendChild(s);});}
 async function init(){
- hideSplash();
+ const splashStarted=Date.now();
  try{
   if(!window.supabase?.createClient){
    try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');}
@@ -139,6 +148,7 @@ async function init(){
   db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
   await autoLogin();
  }catch(e){say('Bağlantı kurulamadı: '+e.message+' Sayfayı yenileyip tekrar dene.');}
+ finally{const wait=Math.max(0,1100-(Date.now()-splashStarted));setTimeout(hideSplash,wait);}
 }
 window.addEventListener('error',e=>{if(e?.message)say('Sayfa hatası: '+e.message);});
 async function login(){
