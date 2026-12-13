@@ -20,16 +20,60 @@
 <script>
 const SUPABASE_URL='https://kqnwtvxrzejxvnwyyhhx.supabase.co';
 const SUPABASE_KEY='sb_publishable_-L0wj_VXY4SXBxpRWbw_mA_IrBTn0U9';
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const db=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;if(!db){document.addEventListener('DOMContentLoaded',()=>{const m=document.getElementById('message');if(m)m.textContent='Bağlantı kütüphanesi yüklenemedi. Sayfayı yenileyip tekrar dene.';});}window.addEventListener('error',e=>{const m=document.getElementById('message');if(m&&e?.message)m.textContent='Sayfa hatası: '+e.message;});
 let currentPlayer='',sessionToken='',selectedMode='',selectedGameType='',lobbyId='',isReady=false,isHost=false,heartbeatTimer=null,onlineTimer=null,lobbyTimer=null,screen='login',busy=false;
 const gameOptions={couple:[['knowledge','Birbirimizi Ne Kadar Tanıyoruz?'],['truth','Doğruluk mu Cesaret mi?'],['mixed','Karışık Mücadele']],friends:[['general','Genel Kültür'],['truth','Doğruluk mu Cesaret mi?'],['knowledge','Birbirimizi Ne Kadar Tanıyoruz?'],['mixed','Karışık Mücadele']]};
 const $=id=>document.getElementById(id);const say=t=>{$('message').textContent=t||''};const reserved=n=>['baran','aslı','asli'].includes(n.trim().toLocaleLowerCase('tr-TR'));
 function setBusy(v){busy=v;document.querySelectorAll('button').forEach(b=>{if(!b.dataset.keep)b.disabled=v;});}
 function showOnly(id){['login','app'].forEach(x=>$(x).classList.add('hidden'));if(id==='login')$('login').classList.remove('hidden');else $('app').classList.remove('hidden');['mainMenu','modeMenu','waitingRoom','gameScreen'].forEach(x=>$(x).classList.add('hidden'));if(id!=='login'&&id!=='app')$(id).classList.remove('hidden');}
 function enterApp(player){currentPlayer=player;$('login').classList.add('hidden');$('app').classList.remove('hidden');$('mainMenu').classList.remove('hidden');$('welcome').textContent=player==='Baran'?"Hoş geldin Ömür Törpüsü! Fight'a hazır mısın?":player==='Aslı'?"Hoş geldin Baş Belası! Fight'a hazır mısın?":"Hoş geldin "+player+"! Fight'a hazır mısın?";say('Giriş başarılı.');startPresence();}
-async function login(){if(busy)return;const password=$('password').value,player=$('playerName').value.trim();if(!password||!player){say('Oyun şifresini ve ismini gir.');return;}if(player.length<1||player.length>30){say('İsim 1–30 karakter arasında olmalı.');return;}setBusy(true);say('Giriş kontrol ediliyor...');try{let deviceToken=null;if(reserved(player)){const remembered=localStorage.getItem('remembered_player'),token=localStorage.getItem('remembered_token');if(!remembered||!token||remembered!==player){say('Bu isim yalnızca kayıtlı cihazından kullanılabilir.');return;}const v=await db.rpc('verify_remembered_device',{p_player_name:remembered,p_token:token});if(v.error||v.data!==true){say('Kayıtlı cihaz doğrulanamadı.');return;}deviceToken=token;}else{const v=await db.rpc('verify_friends_access',{p_password:password,p_player_name:player});if(v.error){say('Giriş hatası: '+v.error.message);return;}if(v.data!==true){say('Şifre hatalı veya isim geçersiz.');return;}}
-const online=await db.rpc('start_online_session',{p_player_name:player,p_password:reserved(player)?null:password,p_device_token:deviceToken});if(online.error){say('Çevrim içi oturum açılamadı: '+online.error.message);return;}sessionToken=online.data;if(!sessionToken){say('Oturum anahtarı alınamadı.');return;}enterApp(player);
-}catch(e){say('Bağlantı hatası: '+e.message);}finally{setBusy(false);}}
+async function login(){
+ if(busy)return;
+ if(!db){say('Bağlantı kütüphanesi yüklenemedi. Sayfayı yenileyip tekrar dene.');return;}
+ const password=$('password').value.trim();
+ let player=$('playerName').value.trim();
+ if(!password||!player){say('Oyun şifresini ve ismini gir.');return;}
+ if(player.length<1||player.length>30){say('İsim 1–30 karakter arasında olmalı.');return;}
+ if(reserved(player)) player=player.toLocaleLowerCase('tr-TR')==='baran'?'Baran':'Aslı';
+ setBusy(true);say('Giriş kontrol ediliyor...');
+ try{
+  let deviceToken=null;
+  if(reserved(player)){
+   const remembered=localStorage.getItem('remembered_player');
+   const savedToken=localStorage.getItem('remembered_token');
+   if(remembered===player&&savedToken){
+    const check=await db.rpc('verify_remembered_device',{p_player_name:player,p_token:savedToken});
+    if(!check.error&&check.data===true) deviceToken=savedToken;
+   }
+   if(!deviceToken){
+    const access=await db.rpc('verify_game_access',{p_password:password,p_player_name:player});
+    if(access.error){say('Giriş doğrulama hatası: '+access.error.message);return;}
+    if(access.data!==true){say('Şifre hatalı veya bu isim için erişim izni yok.');return;}
+    const created=await db.rpc('create_remembered_device',{p_password:password,p_player_name:player});
+    if(created.error){say('Bu cihaz kaydedilemedi: '+created.error.message);return;}
+    if(!created.data||typeof created.data!=='string'){say('Cihaz anahtarı oluşturulamadı.');return;}
+    deviceToken=created.data;
+    localStorage.setItem('remembered_player',player);
+    localStorage.setItem('remembered_token',deviceToken);
+   }
+  }else{
+   const access=await db.rpc('verify_friends_access',{p_password:password,p_player_name:player});
+   if(access.error){say('Giriş doğrulama hatası: '+access.error.message);return;}
+   if(access.data!==true){say('Şifre hatalı veya isim geçersiz.');return;}
+  }
+  const online=await db.rpc('start_online_session',{
+   p_player_name:player,
+   p_password:reserved(player)?null:password,
+   p_device_token:deviceToken
+  });
+  if(online.error){say('Çevrim içi oturum açılamadı: '+online.error.message);return;}
+  sessionToken=online.data;
+  if(!sessionToken){say('Oturum anahtarı alınamadı.');return;}
+  $('playerName').value=player;
+  enterApp(player);
+ }catch(e){say('Bağlantı hatası: '+(e?.message||String(e)));}
+ finally{setBusy(false);}
+}
 async function autoLogin(){const player=localStorage.getItem('remembered_player'),token=localStorage.getItem('remembered_token');if(!player||!token||!['Baran','Aslı'].includes(player))return;try{const v=await db.rpc('verify_remembered_device',{p_player_name:player,p_token:token});if(v.error||v.data!==true)return;const s=await db.rpc('start_online_session',{p_player_name:player,p_password:null,p_device_token:token});if(!s.error&&s.data){sessionToken=s.data;$('playerName').value=player;enterApp(player);}}catch(e){console.warn(e);}}
 function startPresence(){stopPresence();heartbeatTimer=setInterval(heartbeat,15000);onlineTimer=setInterval(refreshOnline,20000);heartbeat();refreshOnline();}
 function stopPresence(){clearInterval(heartbeatTimer);clearInterval(onlineTimer);heartbeatTimer=onlineTimer=null;}
@@ -43,7 +87,4 @@ function stopLobbyPolling(){clearInterval(lobbyTimer);lobbyTimer=null;}
 async function handleLobbyAction(){if(selectedMode==='couple'){await enterSingleCoupleLobby();}else{await createLobbyNow();}}
 async function enterSingleCoupleLobby(){if(busy)return;if(!['Baran','Aslı'].includes(currentPlayer)){say('Özel lobiye yalnızca Baran ve Aslı katılabilir.');return;}if(!selectedGameType){say('Önce bir oyun türü seç.');return;}setBusy(true);say('Size ait özel lobi aranıyor...');try{const found=await db.rpc('get_available_lobbies',{p_player_name:currentPlayer,p_session_token:sessionToken});if(found.error){say('Özel lobi kontrol edilemedi: '+found.error.message);return;}let rooms=Array.isArray(found.data)?found.data:(found.data?.lobbies||[]);rooms=rooms.filter(x=>(x.room_type||x.type)==='couple'&&(x.status||'waiting')==='waiting'&&(x.player_count??x.players?.length??0)<2);if(rooms.length){const room=rooms[0];const id=room.room_id||room.id;if(room.game_mode){selectedGameType=room.game_mode;document.querySelectorAll('#gameTypes button').forEach(b=>b.classList.toggle('active',b.dataset.type===selectedGameType));}const joined=await db.rpc('join_lobby',{p_room_id:id,p_player_name:currentPlayer,p_session_token:sessionToken});if(joined.error){say('Özel lobiye katılınamadı: '+joined.error.message);return;}lobbyId=id;sessionStorage.setItem('active_lobby_id',id);sessionStorage.setItem('active_lobby_mode','couple');sessionStorage.setItem('active_lobby_game',selectedGameType);isHost=false;isReady=false;showWaiting();return;}const created=await db.rpc('create_lobby',{p_player_name:currentPlayer,p_session_token:sessionToken,p_room_type:'couple',p_game_mode:selectedGameType,p_max_players:2});if(created.error){say('Özel lobi oluşturulamadı: '+created.error.message);return;}const d=Array.isArray(created.data)?created.data[0]:created.data;lobbyId=d.room_id;sessionStorage.setItem('active_lobby_id',lobbyId);sessionStorage.setItem('active_lobby_mode','couple');sessionStorage.setItem('active_lobby_game',selectedGameType);isHost=true;isReady=false;showWaiting();}catch(e){say('Bağlantı hatası: '+e.message);}finally{setBusy(false);}}
 async function createLobbyNow(){if(busy)return;if(!selectedGameType){say('Önce bir oyun türü seç.');return;}if(selectedMode==='couple'&&!['Baran','Aslı'].includes(currentPlayer)){say('Özel lobiye yalnızca Baran ve Aslı katılabilir.');return;}const max=selectedMode==='couple'?2:Number($('maxPlayers').value);setBusy(true);say('Lobi oluşturuluyor...');try{const r=await db.rpc('create_lobby',{p_player_name:currentPlayer,p_session_token:sessionToken,p_room_type:selectedMode,p_game_mode:selectedGameType,p_max_players:max});if(r.error){say('Lobi oluşturulamadı: '+r.error.message);return;}const d=Array.isArray(r.data)?r.data[0]:r.data;lobbyId=d.room_id;sessionStorage.setItem('active_lobby_id',lobbyId);sessionStorage.setItem('active_lobby_mode',selectedMode);sessionStorage.setItem('active_lobby_game',selectedGameType);isHost=true;isReady=false;showWaiting();}catch(e){say('Bağlantı hatası: '+e.message);}finally{setBusy(false);}}
-async function refreshLobbies(){if(!sessionToken||!selectedMode)return;const r=await db.rpc('get_available_lobbies',{p_player_name:currentPlayer,p_session_token:sessionToken});if(r.error){$('lobbyList').innerHTML='<p class="muted">Lobiler şu an yüklenemedi.</p>';return;}let arr=Array.isArray(r.data)?r.data:(r.data?.lobbies||[]);arr=arr.filter(x=>(x.room_type||x.type)===selectedMode);if(!arr.length){$('lobbyList').innerHTML='<p class="muted">Şu an katılabileceğin bekleyen lobi yok. Yeni lobi oluşturabilirsin.</p>';return;}$('lobbyList').innerHTML=arr.map((l,i)=>{const id=l.room_id||l.id;const count=l.player_count??l.players?.length??0;const max=l.max_players||2;const names=(l.players||[]).map(p=>esc(p.player_name)).join(', ');return `<div class="lobby-card"><div><b>${selectedMode==='couple'?'Özel Lobi':'Arkadaş Lobisi'}</b></div><div class="muted">${count}/${max} oyuncu · ${esc(l.game_mode||'Karışık')}</div><div class="muted">${names}</div><button onclick="joinLobbyNow('${esc(id)}')">Katıl</button></div>`;}).join('');}
-async function joinLobbyNow(id){if(busy)return;setBusy(true);say('Lobiye katılınıyor...');try{const r=await db.rpc('join_lobby',{p_room_id:id,p_player_name:currentPlayer,p_session_token:sessionToken});if(r.error){say('Lobiye katılınamadı: '+r.error.message);return;}lobbyId=id;sessionStorage.setItem('active_lobby_id',id);isHost=false;isReady=false;showWaiting();}catch(e){say('Bağlantı hatası: '+e.message);}finally{setBusy(false);}}
-function showWaiting(){$('mainMenu').classList.add('hidden');$('modeMenu').classList.add('hidden');$('gameScreen').classList.add('hidden');$('waitingRoom').classList.remove('hidden');$('lobbyModeLabel').textContent=selectedMode==='couple'?'Baran & Aslı':'Arkadaş Lobisi';$('readyButton').textContent='Hazırım';$('readyButton').classList.remove('hidden');$('startButton').classList.add('hidden');stopLobbyPolling();refreshLobbyState();lobbyTimer=setInterval(refreshLobbyState,selectedMode==='couple'?5000:3000);say('Lobiye bağlandın.');}
-async function refreshLobbyState(){if(!lobbyId||!sessionToken)return;const r=await db.rpc('get_lobby_state',{p_room_id:lobbyId,p_player_name:currentPlayer,p_session_token:sessionToken});if(r.error){say('Lobi durumu alınamadı: '+r.error.message);return;}const d=r.data||{};const players=d.players||[];isHost=!!players.fin
+async function refreshLobbies(){if(!sessionToken||!selectedMode)return;const r=await db.rpc('get_available_lobbies',{p_player_name:currentPlayer,p_session_token:sessionToken});if(r.error){$('lobbyList').innerHTML='<p class="muted">Lobiler şu an yüklenemedi.</p>';return;}let arr=Array.isArray(r.data)?r.data:(r.data?.lobbies||[]);arr=arr.filter(x=>(x.room_type||x.type)===selectedMode);if(!arr.length){$('lobbyList').innerHTML='<p class="muted">Şu an katılabileceğin bekleyen lobi yok. Yeni lobi oluşturabilirsin.</p>';return;}$('lobbyList').innerHTML=arr.map((l,i)=>{const id=l.room_id||l.id;const count=l.player_count??l.players?.length??0;const max=l.max_players||2;const names=(l.players||[]).map(p=>esc(p.player_name)).join(', ');return `<div class="lobby-card"><div><b>${selectedMode==='couple'?'Özel Lobi':'Arkadaş Lobisi'}</b></div><div class="muted">${count}/${max} oyuncu · ${esc(l.game_mode||'Karışık')}</div><div class="muted">${names}</div><butto
