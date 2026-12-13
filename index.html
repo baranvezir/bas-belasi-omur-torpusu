@@ -109,17 +109,37 @@ function asArray(d){if(Array.isArray(d))return d;if(Array.isArray(d?.players))re
 function hideSplash(){const s=$('splash');if(s){s.classList.add('hide');setTimeout(()=>s.remove(),900);}}
 function loadScript(src){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.async=true;s.onload=resolve;s.onerror=()=>reject(new Error('Supabase kütüphanesi indirilemedi'));document.head.appendChild(s);});}
 async function init(){
- hideSplash();
  try{
   if(!window.supabase?.createClient){
-   try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');}
-   catch(e){await loadScript('https://unpkg.com/@supabase/supabase-js@2');}
+   try{
+    await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
+   }catch(e){
+    await loadScript('https://unpkg.com/@supabase/supabase-js@2');
+   }
   }
-  if(!window.supabase?.createClient)throw new Error('Supabase kütüphanesi başlatılamadı.');
-  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+
+  if(!window.supabase?.createClient){
+   throw new Error('Supabase kütüphanesi başlatılamadı.');
+  }
+
+  db=window.supabase.createClient(
+   SUPABASE_URL,
+   SUPABASE_KEY,
+   {auth:{persistSession:false,autoRefreshToken:false}}
+  );
+
   await autoLogin();
- }catch(e){say('Bağlantı kurulamadı: '+e.message+' Sayfayı yenileyip tekrar dene.');}
+  hideSplash();
+
+ }catch(e){
+  const splashText=$('splash')?.querySelector('p');
+  if(splashText){
+   splashText.textContent='Bağlantı hatası: '+e.message;
+  }
+  console.error('Başlangıç hatası:',e);
+ }
 }
+ 
 window.addEventListener('error',e=>{if(e?.message)say('Sayfa hatası: '+e.message);});
 async function login(){
  if(busy)return;
