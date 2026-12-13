@@ -322,9 +322,15 @@ async function refreshLobbyState(){
   const status=room?.status||d?.status||'waiting';
   const max=room?.max_players||2;
   $('lobbyHeadline').textContent=`${players.length}/${max} oyuncu lobide.`;
-  if(status==='playing'||status==='started'){
-   stopWaitingPolling();showScreen('gameScreen');$('gameStatus').textContent='Lobi başlatıldı. Soru turu sunucu tarafındaki güvenli tur kaydı tamamlanınca etkinleşecek.';return;
-  }
+if(status==='playing'||status==='started'){
+   stopWaitingPolling();
+   showScreen('gameScreen');
+   $('gameStatus').textContent='Oyun başlatıldı. Soru yükleniyor...';
+   if(!gameStarting && !currentPlayerId){
+      await launchGame();
+   }
+   return;
+}
   const readyCount=players.filter(p=>p.is_ready===true).length;
   $('waitingStatus').textContent=players.length<max?'Diğer oyuncu bekleniyor...':`${readyCount}/${players.length} oyuncu hazır.`;
   const me=players.find(p=>(p.player_name||'').toLocaleLowerCase('tr-TR')===currentPlayer.toLocaleLowerCase('tr-TR'));
