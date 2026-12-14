@@ -165,47 +165,16 @@ input::placeholder{color:#bda8bb}
 #splash.hide{opacity:0;pointer-events:none}
 @keyframes glow{to{transform:scale(1.04)}}
 
+
 /* Kişisel sonuç ekranı */
 #resultArea{
- padding:27px 17px 22px;
- border-color:rgba(240,190,220,.55);
+ padding:28px 16px 24px;
+ text-align:center;
+ border:1px solid rgba(240,190,220,.55);
+ border-radius:20px;
  background:linear-gradient(145deg,rgba(94,48,83,.65),rgba(34,20,42,.92));
  box-shadow:0 0 30px #d77ab326,inset 0 1px 0 #ffffff17;
- animation:resultAppear .45s ease both
-}
-#resultTitle{
- font-size:clamp(30px,8vw,39px);
- font-weight:bold;letter-spacing:3px;
- margin:7px 0 12px;
-}
-#resultText{
- font-size:17px;color:#f4d8e9;
- line-height:1.6;margin:10px 0 17px
-}
-#resultArea.result-correct #resultTitle{
- color:#b9f0c9;text-shadow:0 0 15px #78db9b88
-}
-#resultArea.result-wrong #resultTitle{
- color:#ffb4c6;text-shadow:0 0 15px #ff719588
-}
-#resultArea.result-target #resultTitle{
- color:var(--gold);text-shadow:0 0 15px #e9c58a88;
- font-size:25px;letter-spacing:1px
-}
-#resultArea button{margin-top:12px}
-@keyframes resultAppear{
- from{opacity:0;transform:translateY(12px) scale(.98)}
- to{opacity:1;transform:translateY(0) scale(1)}
-}
-
-@media(max-width:380px){
- main{padding:23px 15px}
- button{padding:13px 9px}
- .panel{padding:14px 11px}
-}
- #resultArea{
- padding:28px 16px;
- text-align:center;
+ animation:resultAppear .45s ease both;
 }
 
 #resultTitle{
@@ -213,6 +182,14 @@ input::placeholder{color:#bda8bb}
  font-weight:900;
  letter-spacing:3px;
  margin:10px 0 18px;
+}
+
+#resultText{
+ white-space:pre-line;
+ font-size:18px;
+ color:#f4d8e9;
+ line-height:1.7;
+ margin:10px 0 17px;
 }
 
 #resultArea.result-correct #resultTitle{
@@ -225,11 +202,22 @@ input::placeholder{color:#bda8bb}
  text-shadow:0 0 12px #ff405f,0 0 28px #ff405f88;
 }
 
-#resultText{
- white-space:pre-line;
- font-size:18px;
- line-height:1.7;
+#resultArea.result-target #resultTitle{
+ color:var(--gold);
+ text-shadow:0 0 15px #e9c58a88;
+ font-size:25px;
+ letter-spacing:1px;
 }
+
+#resultArea button{
+ margin-top:12px;
+}
+
+@keyframes resultAppear{
+ from{opacity:0;transform:translateY(12px) scale(.98)}
+ to{opacity:1;transform:translateY(0) scale(1)}
+}
+ 
 </style>
 </head>
 <body>
