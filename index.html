@@ -1,475 +1,82 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#211522">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Baş Belası">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" type="image/png" href="./icon-192.png">
-<link rel="apple-touch-icon" href="./apple-touch-icon.png">
-<title>Baş Belası & Ömür Törpüsü</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#211522"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Baş Belası">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/png" href="./icon-192.png"><link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<title>Baş Belası & Ömür Törpüsü</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#100b14;--panel:#241727;--pink:#f2c1dc;--gold:#e9c58a;--muted:#d9c6d6;--line:#79536e}
-*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}
-body{margin:0;min-height:100vh;padding:18px 14px 28px;background:radial-gradient(ellipse at 50% 0%,#512344 0%,transparent 55%),radial-gradient(circle at 10% 80%,#382039 0%,transparent 35%),var(--bg);color:#fff;font-family:Georgia,serif;display:flex;justify-content:center;align-items:center;overflow-x:hidden}
-body:before,body:after{position:fixed;z-index:0;color:#fff;opacity:.2;text-shadow:0 0 12px #fff;pointer-events:none;font-size:25px}
-body:before{content:'❀';top:8%;left:5%}body:after{content:'❀';bottom:7%;right:6%}
-main{position:relative;z-index:1;width:100%;max-width:480px;text-align:center;background:linear-gradient(145deg,#2b192b,#19111e 65%,#241528);border:1px solid #bd8a9f;border-radius:27px;padding:25px 20px;box-shadow:0 0 18px #d77ab333,0 0 45px #b56b9630;overflow:hidden}
-main:before,main:after{position:absolute;color:#fff;opacity:.55;font-size:22px;pointer-events:none;text-shadow:0 0 12px #fff}
-main:before{content:'❀';top:10px;left:14px}main:after{content:'❀';bottom:10px;right:14px}
-.signature{color:var(--gold);font-size:12px;letter-spacing:5px;margin-bottom:14px;text-shadow:0 0 12px #d6a75b}.signature span{color:var(--pink);font-size:18px}
-h1{font-size:clamp(27px,7vw,34px);line-height:1.25;color:var(--pink);text-shadow:0 0 8px #e99acb,0 0 22px #c76ba7;margin:8px 0 12px;letter-spacing:.5px}
-h2{color:var(--pink);text-shadow:0 0 12px #d77ab3;margin:12px 0}h3{color:#f0c5dc;letter-spacing:.4px;margin:8px 0}
-p{color:var(--muted);line-height:1.55;margin:8px 0}button,input,select,textarea{font:inherit}
-button{width:100%;padding:14px 12px;margin:7px 0;border-radius:13px;background:linear-gradient(110deg,#b65e91,#7954a4);color:#fff;border:1px solid #e2a5ca;font-weight:bold;font-size:15px;cursor:pointer;box-shadow:0 0 15px #b65e9140;transition:transform .18s,filter .18s}
-button:active{transform:scale(.98)}button:disabled{opacity:.45;cursor:not-allowed}
-input,select,textarea{width:100%;padding:14px;margin:7px 0;border-radius:12px;background:#130d17;color:white;border:1px solid #95627f;outline:none;font-size:16px}
-input:focus,select:focus,textarea:focus{border-color:#f0b5d7;box-shadow:0 0 13px #d77ab355}
-.panel{margin-top:14px;padding:14px 12px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#ffffff08,#00000012)}
-.hidden{display:none!important}.back{width:auto;min-width:46px;padding:8px 14px;margin:0 auto 8px;display:block;font-size:23px;line-height:1}
-.choice{background:linear-gradient(110deg,#51304d,#3a2a52);border-color:#966c8a}.choice.active{border-color:var(--gold);box-shadow:0 0 16px #f6c66d66}
-.player-card,.lobby-card{background:#38243a;border:1px solid #a66b91;border-radius:12px;padding:11px;margin:8px 0;color:var(--pink);text-align:left}
-.player-card{display:flex;align-items:center;justify-content:space-between;gap:8px}.status{font-size:12px;color:var(--gold);white-space:nowrap}
-.muted{font-size:13px;color:#cbb4c8}.message{min-height:34px;color:var(--pink);line-height:1.45;margin:12px 0 0;overflow-wrap:anywhere}
-.online-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#8be0a6;margin-right:7px;box-shadow:0 0 8px #8be0a6}
-.gold{color:var(--gold)}.topline{display:flex;justify-content:space-between;align-items:center;gap:10px}.topline button{width:auto;padding:8px 12px;font-size:13px}
-.pill{display:inline-block;border:1px solid #a97898;border-radius:99px;padding:5px 10px;color:var(--pink);font-size:12px;margin:3px}
-.footer{margin-top:18px;color:var(--gold);font-size:13px;letter-spacing:.4px}
-.question-card{margin:14px 0;padding:18px 14px;border:1px solid #bd8a9f;border-radius:18px;background:linear-gradient(145deg,#39233a,#211728);box-shadow:0 0 18px #d77ab322;text-align:left}
-.question-meta{color:var(--gold);font-size:12px;letter-spacing:1px;text-align:center;margin-bottom:12px}
-.question-text{font-size:20px;line-height:1.5;color:#fff;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere}
-.answer-option{display:block;width:100%;text-align:left;background:#39283f;border:1px solid #966c8a;margin:9px 0;padding:13px;border-radius:12px;color:#fff}
-.answer-option.selected{border-color:var(--gold);background:#61415d;box-shadow:0 0 13px #e9c58a44}
-.answer-option:disabled{opacity:.65}
-.result-card{padding:16px;border:1px solid var(--gold);border-radius:15px;background:#302334;margin:14px 0}
-.score-line{display:flex;justify-content:space-between;gap:10px;padding:8px;border-bottom:1px solid #79536e;color:var(--muted)}
-#answerInput{min-height:90px;resize:vertical}
-#splash{position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at center,#48213f,#160e19 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .7s ease}
-#splash .logo{width:156px;height:156px;object-fit:contain;border-radius:28px;filter:drop-shadow(0 0 24px #e8a2d5);animation:glow 2s infinite alternate}
-#splash .logo-fallback,.brand-logo-fallback{display:none;place-items:center;width:156px;height:156px;border:2px solid #f2c1dc;border-radius:32px;background:linear-gradient(145deg,#6b315d,#25152e);color:#ffe2f2;font-size:54px;font-weight:bold;letter-spacing:-5px;text-shadow:0 0 18px #ffb7e2;box-shadow:0 0 28px #e8a2d588}
-#splash h2{margin-top:20px}#splash p{color:#e8c9df}
-#splash .loading-line{width:150px;height:4px;margin-top:24px;border-radius:8px;background:#ffffff25;overflow:hidden}
-#splash .loading-line:after{content:'';display:block;width:42%;height:100%;border-radius:8px;background:linear-gradient(90deg,#f2c1dc,#e9c58a);animation:loadingMove 1.2s ease-in-out infinite}
-.brand-logo{display:block;width:74px;height:74px;object-fit:contain;margin:0 auto 12px;border-radius:18px;filter:drop-shadow(0 0 14px #e8a2d588)}
-.brand-logo-fallback{width:74px;height:74px;margin:0 auto 12px;font-size:27px;border-radius:18px;letter-spacing:-3px}
-#splash.hide{opacity:0;pointer-events:none;visibility:hidden}
-@keyframes glow{to{transform:scale(1.04)}}
-@keyframes loadingMove{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
-@media(max-width:380px){main{padding:23px 15px}button{padding:13px 9px}}
-</style>
-</head>
-<body>
-<div id="splash"><img class="logo" src="./icon-512.png" alt="Baş Belası ve Ömür Törpüsü logosu" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><div class="logo-fallback">B<span style="color:#e9c58a">&</span>A</div><h2>Baş Belası & Ömür Törpüsü</h2><p>Büyük Bir Fight'a Hazır Mısın???</p><div class="loading-line" aria-label="Yükleniyor"></div></div>
-<main>
-<img class="brand-logo" src="./icon-512.png" alt="Baş Belası ve Ömür Törpüsü logosu" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><div class="brand-logo-fallback">B<span style="color:#e9c58a">&</span>A</div>
-<div class="signature">BARAN <span>♡</span> ASLI</div>
-<h1>Baş Belası<br>&<br>Ömür Törpüsü</h1>
-<p>Büyük Bir Fight'a Hazır Mısın???</p>
-<section id="login">
-<input id="password" type="password" placeholder="Oyun şifresi" autocomplete="current-password">
-<input id="playerName" type="text" maxlength="30" placeholder="İsmini yaz" autocomplete="name">
-<button id="loginButton" onclick="login()">Giriş Yap</button>
-</section>
-<section id="app" class="hidden">
-<h2 id="welcome"></h2>
-<div id="mainMenu">
-<h2>Oyun Dünyası</h2><p>Nasıl bir mücadeleye hazırsın?</p>
-<div class="panel"><h3>♡ Baran & Aslı ♡</h3><p>Birbirinizi ne kadar tanıyorsunuz?</p><button onclick="openMode('couple')">Özel Oda</button></div>
-<div class="panel"><h3>Arkadaşlarla Eğlence</h3><p>Ekibini topla, mücadeleye başla!</p><button onclick="openMode('friends')">Arkadaşlar Bölümü</button></div>
-<div class="panel"><h3>Çevrim İçi Oyuncular</h3><div id="onlineList"><p class="muted">Oyuncular kontrol ediliyor...</p></div></div>
-</div>
-<div id="modeMenu" class="hidden">
-<button class="back" onclick="backToMenu()" aria-label="Geri">‹</button>
-<h2 id="modeTitle"></h2><p id="modeDescription"></p>
-<div class="panel"><h3>Oyun Türleri</h3><div id="gameTypes"></div></div>
-<div class="panel" id="playerCountPanel"><h3>Oyuncu Sayısı</h3><select id="maxPlayers"><option value="2">2 Oyuncu</option><option value="3">3 Oyuncu</option><option value="4" selected>4 Oyuncu</option></select><p class="muted">Özel oyun yalnızca 2 kişiyle oynanır.</p></div>
-<div class="panel" id="coupleLobbyInfo"><h3>Tek Özel Lobi</h3><p>Baran ve Aslı aynı özel lobide buluşur. İlk gelen lobiyi açar, diğeri doğrudan ona katılır.</p></div>
-<div class="panel hidden" id="friendsLobbyPanel"><h3>Bekleyen Lobiler</h3><div id="lobbyList"><p class="muted">Lobiler aranıyor...</p></div><button onclick="refreshLobbies()">Listeyi Yenile</button></div>
-<button id="lobbyActionButton" onclick="handleLobbyAction()">Özel Lobiye Gir</button>
-</div>
-<div id="waitingRoom" class="panel hidden">
-<button class="back" onclick="backFromWaiting()" aria-label="Geri">‹</button>
-<div class="topline"><button onclick="leaveLobbyNow()">Lobiden Ayrıl</button><span class="pill" id="lobbyModeLabel">Lobi</span></div>
-<h2>Oyun Bekleme Alanı</h2><p id="lobbyHeadline">Oyuncular bekleniyor...</p>
-<div id="playersList"><p>Oyuncular yükleniyor...</p></div>
-<p id="waitingStatus" class="gold"></p>
-<button id="readyButton" onclick="toggleReady()">Hazırım</button>
-<button id="startButton" class="hidden" onclick="startLobbyNow()">Oyunu Başlat</button>
-</div>
+:root{--bg:#100b14;--panel:#241727;--panel2:#301e30;--pink:#f2c1dc;--pink2:#c77eaa;--gold:#e9c58a;--muted:#d9c6d6;--line:#79536e}*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;padding:18px 14px 28px;background:radial-gradient(ellipse at 50% 0%,#512344 0%,transparent 55%),radial-gradient(circle at 10% 80%,#382039 0%,transparent 35%),var(--bg);color:#fff;font-family:Georgia,serif;display:flex;justify-content:center;align-items:center;overflow-x:hidden}body:before,body:after{position:fixed;z-index:0;color:#fff;opacity:.2;text-shadow:0 0 12px #fff;pointer-events:none;font-size:25px}body:before{content:'❀';top:8%;left:5%}body:after{content:'❀';bottom:7%;right:6%}main{position:relative;z-index:1;width:100%;max-width:480px;text-align:center;background:linear-gradient(145deg,#2b192b,#19111e 65%,#241528);border:1px solid #bd8a9f;border-radius:27px;padding:25px 20px;box-shadow:0 0 18px #d77ab333,0 0 45px #b56b9630;overflow:hidden}main:before,main:after{position:absolute;color:#fff;opacity:.55;font-size:22px;pointer-events:none;text-shadow:0 0 12px #fff}main:before{content:'❀';top:10px;left:14px}main:after{content:'❀';bottom:10px;right:14px}.signature{color:var(--gold);font-size:12px;letter-spacing:5px;margin-bottom:14px;text-shadow:0 0 12px #d6a75b}.signature span{color:var(--pink);font-size:18px}h1{font-size:clamp(27px,7vw,34px);line-height:1.25;color:var(--pink);text-shadow:0 0 8px #e99acb,0 0 22px #c76ba7;margin:8px 0 12px;letter-spacing:.5px}h2{color:var(--pink);text-shadow:0 0 12px #d77ab3;margin:12px 0}h3{color:#f0c5dc;letter-spacing:.4px;margin:8px 0}p{color:var(--muted);line-height:1.55;margin:8px 0}button,input,select{font:inherit}button{width:100%;padding:14px 12px;margin:7px 0;border-radius:13px;background:linear-gradient(110deg,#b65e91,#7954a4);color:#fff;border:1px solid #e2a5ca;font-weight:bold;font-size:15px;cursor:pointer;box-shadow:0 0 15px #b65e9140;transition:transform .18s,filter .18s}button:active{transform:scale(.98)}button:disabled{opacity:.45;cursor:not-allowed}input,select{width:100%;padding:14px;margin:7px 0;border-radius:12px;background:#130d17;color:white;border:1px solid #95627f;outline:none;font-size:16px}input:focus,select:focus{border-color:#f0b5d7;box-shadow:0 0 13px #d77ab355}.panel{margin-top:14px;padding:14px 12px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#ffffff08,#00000012)}.hidden{display:none!important}.back{width:auto;min-width:46px;padding:8px 14px;margin:0 auto 8px;display:block;font-size:23px}.choice{background:linear-gradient(110deg,#51304d,#3a2a52);border-color:#966c8a}.choice.active{border-color:var(--gold);box-shadow:0 0 16px #f6c66d66}.player-card,.lobby-card{background:#38243a;border:1px solid #a66b91;border-radius:12px;padding:11px;margin:8px 0;color:var(--pink);text-align:left}.player-card{display:flex;align-items:center;justify-content:space-between;gap:8px}.status{font-size:12px;color:var(--gold);white-space:nowrap}.muted{font-size:13px;color:#cbb4c8}.message{min-height:34px;color:var(--pink);line-height:1.45;margin:12px 0 0;overflow-wrap:anywhere}.online-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#8be0a6;margin-right:7px;box-shadow:0 0 8px #8be0a6}.gold{color:var(--gold)}.topline{display:flex;justify-content:space-between;align-items:center;gap:10px}.topline button{width:auto;padding:8px 12px;font-size:13px}.pill{display:inline-block;border:1px solid #a97898;border-radius:99px;padding:5px 10px;color:var(--pink);font-size:12px;margin:3px}.divider{height:1px;background:#79536e;margin:13px 0}.small{font-size:12px}.rose{color:white;opacity:.8}.footer{margin-top:18px;color:var(--gold);font-size:13px;letter-spacing:.4px}.loading{opacity:.7;pointer-events:none}@media(max-width:380px){main{padding:23px 15px}button{padding:13px 9px}}
+#splash{position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at center,#48213f,#160e19 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .7s ease}#splash img{width:150px;height:150px;object-fit:contain;border-radius:25px;filter:drop-shadow(0 0 22px #e8a2d5);animation:glow 2s infinite alternate}#splash h2{margin-top:20px}#splash p{color:#e8c9df}#splash.hide{opacity:0;pointer-events:none}@keyframes glow{to{transform:scale(1.04)}}
+</style></head><body>
+<div id="splash"><img src="./icon-512.png" alt="Baş Belası ve Ömür Törpüsü"><h2>Baş Belası & Ömür Törpüsü</h2><p>Büyük Bir Fight'a Hazır Mısın???</p></div>
+<main><div class="signature">BARAN <span>♡</span> ASLI</div><h1>Baş Belası<br>&<br>Ömür Törpüsü</h1><p>Büyük Bir Fight'a Hazır Mısın???</p>
+<section id="login"><input id="password" type="password" placeholder="Oyun şifresi" autocomplete="current-password"><input id="playerName" type="text" maxlength="30" placeholder="İsmini yaz" autocomplete="name"><button id="loginButton" onclick="login()">Giriş Yap</button></section>
+<section id="app" class="hidden"><h2 id="welcome"></h2>
+<div id="mainMenu"><h2>Oyun Dünyası</h2><p>Nasıl bir mücadeleye hazırsın?</p><div class="panel"><h3>♡ Baran & Aslı ♡</h3><p>Birbirinizi ne kadar tanıyorsunuz?</p><button onclick="openMode('couple')">Özel Oda</button></div><div class="panel"><h3>Arkadaşlarla Eğlence</h3><p>Ekibini topla, mücadeleye başla!</p><button onclick="openMode('friends')">Arkadaşlar Bölümü</button></div><div class="panel"><h3>Çevrim İçi Oyuncular</h3><div id="onlineList"><p class="muted">Oyuncular kontrol ediliyor...</p></div></div></div>
+<div id="modeMenu" class="hidden"><button class="back" onclick="backToMenu()" aria-label="Geri">‹</button><h2 id="modeTitle"></h2><p id="modeDescription"></p><div class="panel"><h3>Oyun Türleri</h3><div id="gameTypes"></div></div><div class="panel"><h3>Oyuncu Sayısı</h3><select id="maxPlayers"><option value="2">2 Oyuncu</option><option value="3">3 Oyuncu</option><option value="4" selected>4 Oyuncu</option></select><p class="muted">Özel oyun yalnızca 2 kişiyle oynanır.</p></div><div class="panel"><h3>Bekleyen Lobiler</h3><div id="lobbyList"><p class="muted">Lobiler aranıyor...</p></div><button onclick="refreshLobbies()">Listeyi Yenile</button></div><button onclick="createLobbyNow()">Lobi Oluştur</button></div>
+<div id="waitingRoom" class="panel hidden"><div class="topline"><button onclick="leaveLobbyNow()">Lobiden Ayrıl</button><span class="pill" id="lobbyModeLabel">Lobi</span></div><h2>Oyun Bekleme Alanı</h2><p id="lobbyHeadline">Oyuncular bekleniyor...</p><div id="playersList"><p>Oyuncular yükleniyor...</p></div><p id="waitingStatus" class="gold"></p><button id="readyButton" onclick="toggleReady()">Hazırım</button><button id="startButton" class="hidden" onclick="startLobbyNow()">Oyunu Başlat</button></div>
 <div id="gameScreen" class="panel hidden">
-<div class="topline"><span class="pill" id="gameModeLabel">Oyun</span><button onclick="returnFromGame()">Çıkış</button></div>
-<h2>Fight Başlıyor!</h2>
-<p id="gameStatus">Soru hazırlanıyor...</p>
-<div id="questionArea" class="question-card hidden">
-<div class="question-meta" id="questionMeta"></div>
-<div class="question-text" id="questionText"></div>
-<div id="answerOptions"></div>
-<textarea id="answerInput" class="hidden" maxlength="500" placeholder="Cevabını yaz..."></textarea>
-<button id="submitAnswerButton" onclick="submitCurrentAnswer()">Cevabımı Gönder</button>
+<div class="topline"><span class="pill" id="roundBadge">Tur hazırlanıyor</span><span class="pill" id="categoryBadge">Baş Belası</span></div>
+<h2>Fight Başlıyor!</h2><p id="gameStatus">İlk soru hazırlanıyor...</p>
+<div id="questionArea" class="panel hidden"><p class="gold" id="questionRole"></p><h3 id="questionText"></h3><div id="answerChoices"></div><input id="writtenAnswer" class="hidden" maxlength="500" placeholder="Cevabını yaz..."><button id="sendAnswerButton" onclick="sendGameAnswer()">Cevabı Gönder</button></div>
+<div id="resultArea" class="panel hidden"><h3 id="resultTitle">Tur tamamlandı</h3><p id="resultText"></p><button onclick="nextGameRound()">Sonraki Soru</button></div>
+<button id="exitGameButton" onclick="exitGameToMenu()">Ana Menü</button>
 </div>
-<div id="resultArea" class="result-card hidden"></div>
-<div id="gameWaitingPlayers" class="muted"></div>
-<button id="nextQuestionButton" class="hidden" onclick="loadNextQuestion()">Sonraki Soru</button>
-</div>
-<p id="message" class="message"></p>
-</section>
-<div class="footer">Başımın en tatlı belası ♡</div>
-</main>
+<p id="message" class="message"></p></section><div class="footer">Başımın en tatlı belası ♡</div></main>
 <script>
-'use strict';
 const SUPABASE_URL='https://kqnwtvxrzejxvnwyyhhx.supabase.co';
 const SUPABASE_KEY='sb_publishable_-L0wj_VXY4SXBxpRWbw_mA_IrBTn0U9';
-let db=null,currentPlayer='',sessionToken='',selectedMode='',selectedGameType='',lobbyId='',isReady=false,isHost=false;
-let heartbeatTimer=null,onlineTimer=null,lobbyTimer=null,waitingTimer=null,busy=false,lobbyBusy=false;
-let currentPlayerId='',currentRound=null,currentQuestion=null,selectedAnswer='',answerSubmitted=false,gameStarting=false,gameResultReady=false,gamePollTimer=null;
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentPlayer='',sessionToken='',selectedMode='',selectedGameType='',lobbyId='',isReady=false,isHost=false,heartbeatTimer=null,onlineTimer=null,lobbyTimer=null,screen='login',busy=false;
+let currentRound=null,currentQuestion=null,currentRoomPlayerId=null,gamePollTimer=null,gamePollBusy=false,answerSubmitted=false,selectedAnswer='';
 const gameOptions={couple:[['knowledge','Birbirimizi Ne Kadar Tanıyoruz?'],['truth','Doğruluk mu Cesaret mi?'],['mixed','Karışık Mücadele']],friends:[['general','Genel Kültür'],['truth','Doğruluk mu Cesaret mi?'],['knowledge','Birbirimizi Ne Kadar Tanıyoruz?'],['mixed','Karışık Mücadele']]};
-const $=id=>document.getElementById(id);
-const say=t=>{const el=$('message');if(el)el.textContent=t||'';};
-const reserved=n=>['baran','aslı','asli'].includes(String(n||'').trim().toLocaleLowerCase('tr-TR'));
-const normPlayer=n=>String(n).trim().toLocaleLowerCase('tr-TR')==='baran'?'Baran':'Aslı';
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function setBusy(v){busy=v;const b=$('loginButton');if(b)b.disabled=v;}
-function safeData(d){return Array.isArray(d)?(d[0]||{}):(d||{});}
-function asArray(d){if(Array.isArray(d))return d;if(Array.isArray(d?.players))return d.players;if(Array.isArray(d?.lobbies))return d.lobbies;return [];}
-function gameTypeName(type){return ({knowledge:'Birbirimizi Ne Kadar Tanıyoruz?',general:'Genel Kültür',truth:'Doğruluk mu Cesaret mi?',mixed:'Karışık Mücadele'})[type]||type||'Oyun';}
-function hideSplash(){const s=$('splash');if(s){s.classList.add('hide');setTimeout(()=>s.remove(),900);}}
-function loadScript(src){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.async=true;s.onload=resolve;s.onerror=()=>reject(new Error('Supabase kütüphanesi indirilemedi'));document.head.appendChild(s);});}
-async function init(){
- const splashStarted=Date.now();
- try{
-  if(!window.supabase?.createClient){
-   try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');}
-   catch(e){await loadScript('https://unpkg.com/@supabase/supabase-js@2');}
-  }
-  if(!window.supabase?.createClient)throw new Error('Supabase kütüphanesi başlatılamadı.');
-  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
-  await autoLogin();
- }catch(e){say('Bağlantı kurulamadı: '+e.message+' Sayfayı yenileyip tekrar dene.');}
- finally{const wait=Math.max(0,1100-(Date.now()-splashStarted));setTimeout(hideSplash,wait);}
-}
-window.addEventListener('error',e=>{if(e?.message)say('Sayfa hatası: '+e.message);});
-async function login(){
- if(busy)return;
- if(!db){say('Bağlantı henüz hazır değil. Birkaç saniye sonra tekrar dene.');return;}
- const password=$('password').value.trim();let player=$('playerName').value.trim();
- if(!password||!player){say('Oyun şifresini ve ismini gir.');return;}
- if(player.length>30){say('İsim en fazla 30 karakter olmalı.');return;}
- if(reserved(player))player=normPlayer(player);
- setBusy(true);say('Giriş kontrol ediliyor...');
- try{
-  let deviceToken=null;
-  if(reserved(player)){
-   const remembered=localStorage.getItem('remembered_player');
-   const savedToken=localStorage.getItem('remembered_token');
-   if(remembered===player&&savedToken){
-    const check=await db.rpc('verify_remembered_device',{p_player_name:player,p_token:savedToken});
-    if(!check.error&&check.data===true)deviceToken=savedToken;
-   }
-   if(!deviceToken){
-    const access=await db.rpc('verify_game_access',{p_password:password,p_player_name:player});
-    if(access.error)throw new Error('Giriş doğrulama hatası: '+access.error.message);
-    if(access.data!==true)throw new Error('Şifre hatalı veya bu isim için erişim izni yok.');
-    const created=await db.rpc('create_remembered_device',{p_password:password,p_player_name:player});
-    if(created.error)throw new Error('Bu cihaz kaydedilemedi: '+created.error.message);
-    if(typeof created.data!=='string'||!created.data)throw new Error('Cihaz anahtarı oluşturulamadı.');
-    deviceToken=created.data;
-    localStorage.setItem('remembered_player',player);localStorage.setItem('remembered_token',deviceToken);
-   }
-  }else{
-   const access=await db.rpc('verify_friends_access',{p_password:password,p_player_name:player});
-   if(access.error)throw new Error('Giriş doğrulama hatası: '+access.error.message);
-   if(access.data!==true)throw new Error('Şifre hatalı veya isim geçersiz.');
-  }
-  const online=await db.rpc('start_online_session',{p_player_name:player,p_password:reserved(player)?null:password,p_device_token:deviceToken});
-  if(online.error)throw new Error('Çevrim içi oturum açılamadı: '+online.error.message);
-  sessionToken=online.data;
-  if(!sessionToken)throw new Error('Oturum anahtarı alınamadı.');
-  $('playerName').value=player;enterApp(player);
- }catch(e){say(e.message||String(e));}
- finally{setBusy(false);}
-}
-async function autoLogin(){
- const player=localStorage.getItem('remembered_player'),token=localStorage.getItem('remembered_token');
- if(!player||!token||!['Baran','Aslı'].includes(player))return;
- try{
-  const v=await db.rpc('verify_remembered_device',{p_player_name:player,p_token:token});
-  if(v.error||v.data!==true)return;
-  const s=await db.rpc('start_online_session',{p_player_name:player,p_password:null,p_device_token:token});
-  if(!s.error&&s.data){sessionToken=s.data;$('playerName').value=player;enterApp(player);}
- }catch(e){console.warn('Otomatik giriş:',e);}
-}
-function enterApp(player){
- currentPlayer=player;$('login').classList.add('hidden');$('app').classList.remove('hidden');
- showScreen('mainMenu');
- $('welcome').textContent=player==='Baran'?"Hoş geldin Ömür Törpüsü! Fight'a hazır mısın?":player==='Aslı'?"Hoş geldin Baş Belası! Fight'a hazır mısın?":"Hoş geldin "+player+"! Fight'a hazır mısın?";
- say('Giriş başarılı.');startPresence();
-}
-function showScreen(id){['mainMenu','modeMenu','waitingRoom','gameScreen'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
-function startPresence(){stopPresence();heartbeatTimer=setInterval(heartbeat,15000);onlineTimer=setInterval(refreshOnline,30000);heartbeat();refreshOnline();}
+const $=id=>document.getElementById(id);const say=t=>{$('message').textContent=t||''};const reserved=n=>['baran','aslı','asli'].includes(n.trim().toLocaleLowerCase('tr-TR'));
+function setBusy(v){busy=v;document.querySelectorAll('button').forEach(b=>{if(!b.dataset.keep)b.disabled=v;});}
+function showOnly(id){['login','app'].forEach(x=>$(x).classList.add('hidden'));if(id==='login')$('login').classList.remove('hidden');else $('app').classList.remove('hidden');['mainMenu','modeMenu','waitingRoom','gameScreen'].forEach(x=>$(x).classList.add('hidden'));if(id!=='login'&&id!=='app')$(id).classList.remove('hidden');}
+function enterApp(player){currentPlayer=player;$('login').classList.add('hidden');$('app').classList.remove('hidden');$('mainMenu').classList.remove('hidden');$('welcome').textContent=player==='Baran'?"Hoş geldin Ömür Törpüsü! Fight'a hazır mısın?":player==='Aslı'?"Hoş geldin Baş Belası! Fight'a hazır mısın?":"Hoş geldin "+player+"! Fight'a hazır mısın?";say('Giriş başarılı.');startPresence();}
+async function login(){if(busy)return;const password=$('password').value,player=$('playerName').value.trim();if(!password||!player){say('Oyun şifresini ve ismini gir.');return;}if(player.length<1||player.length>30){say('İsim 1–30 karakter arasında olmalı.');return;}setBusy(true);say('Giriş kontrol ediliyor...');try{let deviceToken=null;if(reserved(player)){const remembered=localStorage.getItem('remembered_player'),token=localStorage.getItem('remembered_token');if(!remembered||!token||remembered!==player){say('Bu isim yalnızca kayıtlı cihazından kullanılabilir.');return;}const v=await db.rpc('verify_remembered_device',{p_player_name:remembered,p_token:token});if(v.error||v.data!==true){say('Kayıtlı cihaz doğrulanamadı.');return;}deviceToken=token;}else{const v=await db.rpc('verify_friends_access',{p_password:password,p_player_name:player});if(v.error){say('Giriş hatası: '+v.error.message);return;}if(v.data!==true){say('Şifre hatalı veya isim geçersiz.');return;}}
+const online=await db.rpc('start_online_session',{p_player_name:player,p_password:reserved(player)?null:password,p_device_token:deviceToken});if(online.error){say('Çevrim içi oturum açılamadı: '+online.error.message);return;}sessionToken=online.data;if(!sessionToken){say('Oturum anahtarı alınamadı.');return;}enterApp(player);
+}catch(e){say('Bağlantı hatası: '+e.message);}finally{setBusy(false);}}
+async function autoLogin(){const player=localStorage.getItem('remembered_player'),token=localStorage.getItem('remembered_token');if(!player||!token||!['Baran','Aslı'].includes(player))return;try{const v=await db.rpc('verify_remembered_device',{p_player_name:player,p_token:token});if(v.error||v.data!==true)return;const s=await db.rpc('start_online_session',{p_player_name:player,p_password:null,p_device_token:token});if(!s.error&&s.data){sessionToken=s.data;$('playerName').value=player;enterApp(player);}}catch(e){console.warn(e);}}
+function startPresence(){stopPresence();heartbeatTimer=setInterval(heartbeat,15000);onlineTimer=setInterval(refreshOnline,5000);heartbeat();refreshOnline();}
 function stopPresence(){clearInterval(heartbeatTimer);clearInterval(onlineTimer);heartbeatTimer=onlineTimer=null;}
-async function heartbeat(){if(!db||!sessionToken)return;try{const r=await db.rpc('heartbeat_online_session',{p_player_name:currentPlayer,p_session_token:sessionToken});if(r.error)console.warn('Oturum yenileme:',r.error.message);}catch(e){console.warn(e);}}
-async function refreshOnline(){
- if(!db||!sessionToken)return;
- try{const r=await db.rpc('get_online_players');if(r.error)return;const list=asArray(r.data);
- $('onlineList').innerHTML=list.length?list.map(p=>`<div class="player-card"><span><i class="online-dot"></i>${esc(p.player_name||p.name||'Oyuncu')}</span><span class="status">Çevrim içi</span></div>`).join(''):'<p class="muted">Şu an başka oyuncu görünmüyor.</p>';
- }catch(e){console.warn(e);}
-}
-function openMode(mode){
- selectedMode=mode;selectedGameType='';showScreen('modeMenu');
- $('modeTitle').textContent=mode==='couple'?'Baran & Aslı':'Arkadaşlarla Eğlence';
- $('modeDescription').textContent=mode==='couple'?'Tek bir özel lobi: Baran ve Aslı aynı yerde buluşur.':'2–4 kişiyle arkadaşlık mücadelesi.';
- $('maxPlayers').value=mode==='couple'?'2':'4';$('playerCountPanel').classList.toggle('hidden',mode==='couple');
- $('coupleLobbyInfo').classList.toggle('hidden',mode!=='couple');$('friendsLobbyPanel').classList.toggle('hidden',mode!=='friends');
- $('lobbyActionButton').textContent=mode==='couple'?'Özel Lobiye Gir':'Arkadaş Lobisi Oluştur';
- $('gameTypes').innerHTML=gameOptions[mode].map(([id,name])=>`<button class="choice" data-type="${id}" onclick="selectGameType('${id}')">${esc(name)}</button>`).join('');
- $('lobbyList').innerHTML='<p class="muted">Lobiler aranıyor...</p>';say('');stopLobbyPolling();
- if(mode==='friends'){refreshLobbies();lobbyTimer=setInterval(refreshLobbies,15000);}
-}
+async function heartbeat(){if(!sessionToken)return;const r=await db.rpc('heartbeat_online_session',{p_player_name:currentPlayer,p_session_token:sessionToken});if(r.error)console.warn('Oturum yenileme:',r.error.message);}
+async function refreshOnline(){if(!sessionToken)return;const r=await db.rpc('get_online_players');if(r.error)return;let list=Array.isArray(r.data)?r.data:(r.data?.players||[]);$('onlineList').innerHTML=list.length?list.map(p=>`<div class="player-card"><span><i class="online-dot"></i>${esc(p.player_name||p.name||'Oyuncu')}</span><span class="status">Çevrim içi</span></div>`).join(''):'<p class="muted">Şu an başka oyuncu görünmüyor.</p>';}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function openMode(mode){selectedMode=mode;selectedGameType='';$('mainMenu').classList.add('hidden');$('modeMenu').classList.remove('hidden');$('waitingRoom').classList.add('hidden');$('modeTitle').textContent=mode==='couple'?'Baran & Aslı':'Arkadaşlarla Eğlence';$('modeDescription').textContent=mode==='couple'?'Size özel mücadele. Baran ve Aslı dışında kimse katılamaz.':'2–4 kişiyle arkadaşlık mücadelesi.';$('maxPlayers').value=mode==='couple'?'2':'4';$('maxPlayers').disabled=mode==='couple';$('maxPlayers').classList.toggle('hidden',mode==='couple');$('gameTypes').innerHTML=gameOptions[mode].map(([id,name])=>`<button class="choice" data-type="${id}" onclick="selectGameType('${id}')">${esc(name)}</button>`).join('');$('lobbyList').innerHTML='<p class="muted">Lobiler aranıyor...</p>';say('');refreshLobbies();stopLobbyPolling();lobbyTimer=setInterval(refreshLobbies,5000);}
 function selectGameType(type){selectedGameType=type;document.querySelectorAll('#gameTypes button').forEach(b=>b.classList.toggle('active',b.dataset.type===type));}
+function backToMenu(){if(lobbyId){say('Önce lobiden ayrılmalısın.');return;}stopLobbyPolling();$('modeMenu').classList.add('hidden');$('waitingRoom').classList.add('hidden');$('gameScreen').classList.add('hidden');$('mainMenu').classList.remove('hidden');say('');}
 function stopLobbyPolling(){clearInterval(lobbyTimer);lobbyTimer=null;}
-function stopWaitingPolling(){clearInterval(waitingTimer);waitingTimer=null;}
-function backToMenu(){
- if(lobbyId){say('Önce lobiden ayrılmalısın.');return;}
- stopLobbyPolling();showScreen('mainMenu');say('');
-}
-async function handleLobbyAction(){if(selectedMode==='couple')await enterSingleCoupleLobby();else await createLobbyNow();}
-async function enterSingleCoupleLobby(){
- if(busy)return;
- if(!['Baran','Aslı'].includes(currentPlayer)){say('Özel lobiye yalnızca Baran ve Aslı katılabilir.');return;}
- if(!selectedGameType){say('Önce bir oyun türü seç.');return;}
- setBusy(true);say('Size ait özel lobi aranıyor...');
- try{
-  const found=await db.rpc('get_available_lobbies',{p_player_name:currentPlayer,p_session_token:sessionToken});
-  if(found.error)throw new Error('Özel lobi kontrol edilemedi: '+found.error.message);
-  let rooms=asArray(found.data).filter(x=>(x.room_type||x.type)==='couple'&&(x.status||'waiting')==='waiting'&&(x.player_count??x.players?.length??0)<2);
-  if(rooms.length){
-   const room=rooms[0],id=room.room_id||room.id;
-   if(!id)throw new Error('Bekleyen özel lobinin kimliği alınamadı.');
-   if(room.game_mode){selectedGameType=room.game_mode;document.querySelectorAll('#gameTypes button').forEach(b=>b.classList.toggle('active',b.dataset.type===selectedGameType));}
-   const joined=await db.rpc('join_lobby',{p_room_id:id,p_player_name:currentPlayer,p_session_token:sessionToken});
-   if(joined.error)throw new Error('Özel lobiye katılınamadı: '+joined.error.message);
-   lobbyId=id;isHost=false;isReady=false;saveLobbySession('couple');showWaiting();return;
-  }
-  const created=await db.rpc('create_lobby',{p_player_name:currentPlayer,p_session_token:sessionToken,p_room_type:'couple',p_game_mode:selectedGameType,p_max_players:2});
-  if(created.error)throw new Error('Özel lobi oluşturulamadı: '+created.error.message);
-  const d=safeData(created.data);lobbyId=d.room_id||d.id;
-  if(!lobbyId)throw new Error('Lobi oluşturuldu ancak lobi kimliği dönmedi.');
-  isHost=true;isReady=false;saveLobbySession('couple');showWaiting();
- }catch(e){say(e.message||String(e));}
- finally{setBusy(false);}
-}
-async function createLobbyNow(){
- if(busy)return;if(!selectedGameType){say('Önce bir oyun türü seç.');return;}
- const max=Number($('maxPlayers').value);
- setBusy(true);say('Lobi oluşturuluyor...');
- try{
-  const r=await db.rpc('create_lobby',{p_player_name:currentPlayer,p_session_token:sessionToken,p_room_type:'friends',p_game_mode:selectedGameType,p_max_players:max});
-  if(r.error)throw new Error('Lobi oluşturulamadı: '+r.error.message);
-  const d=safeData(r.data);lobbyId=d.room_id||d.id;
-  if(!lobbyId)throw new Error('Lobi oluşturuldu ancak lobi kimliği dönmedi.');
-  isHost=true;isReady=false;saveLobbySession('friends');showWaiting();
- }catch(e){say(e.message||String(e));}
- finally{setBusy(false);}
-}
-function saveLobbySession(mode){sessionStorage.setItem('active_lobby_id',lobbyId);sessionStorage.setItem('active_lobby_mode',mode);sessionStorage.setItem('active_lobby_game',selectedGameType);}
-async function refreshLobbies(){
- if(!db||!sessionToken||selectedMode!=='friends'||lobbyBusy)return;
- lobbyBusy=true;
- try{
-  const r=await db.rpc('get_available_lobbies',{p_player_name:currentPlayer,p_session_token:sessionToken});
-  if(r.error){$('lobbyList').innerHTML='<p class="muted">Lobiler şu an yüklenemedi: '+esc(r.error.message)+'</p>';return;}
-  let arr=asArray(r.data).filter(x=>(x.room_type||x.type)==='friends'&&(x.status||'waiting')==='waiting');
-  if(!arr.length){$('lobbyList').innerHTML='<p class="muted">Şu an katılabileceğin bekleyen lobi yok. Yeni lobi oluşturabilirsin.</p>';return;}
-  $('lobbyList').innerHTML=arr.map(l=>{
-   const id=l.room_id||l.id,count=l.player_count??l.players?.length??0,max=l.max_players||4;
-   const names=(l.players||[]).map(p=>esc(p.player_name)).join(', ');
-   return `<div class="lobby-card"><div><b>Arkadaş Lobisi</b></div><div class="muted">${count}/${max} oyuncu · ${esc(gameTypeName(l.game_mode))}</div><div class="muted">${names||'Oyuncular bekleniyor'}</div><button onclick="joinFriendsLobby('${esc(id)}')">Lobiye Katıl</button></div>`;
-  }).join('');
- }catch(e){$('lobbyList').innerHTML='<p class="muted">Lobiler yüklenemedi.</p>';}
- finally{lobbyBusy=false;}
-}
-async function joinFriendsLobby(id){
- if(busy||!id)return;setBusy(true);say('Lobiye katılınıyor...');
- try{
-  const r=await db.rpc('join_lobby',{p_room_id:id,p_player_name:currentPlayer,p_session_token:sessionToken});
-  if(r.error)throw new Error('Lobiye katılınamadı: '+r.error.message);
-  lobbyId=id;isHost=false;isReady=false;saveLobbySession('friends');stopLobbyPolling();showWaiting();
- }catch(e){say(e.message||String(e));}
- finally{setBusy(false);}
-}
-function showWaiting(){
- stopLobbyPolling();showScreen('waitingRoom');
- $('lobbyModeLabel').textContent=(sessionStorage.getItem('active_lobby_mode')==='couple'?'Özel Lobi':'Arkadaş Lobisi')+' · '+gameTypeName(selectedGameType);
- $('readyButton').textContent=isReady?'Hazır Değilim':'Hazırım';
- $('startButton').classList.toggle('hidden',!isHost||sessionStorage.getItem('active_lobby_mode')==='couple');
- say('Lobiye bağlandın.');refreshLobbyState();stopWaitingPolling();waitingTimer=setInterval(refreshLobbyState,5000);
-}
-async function refreshLobbyState(){
- if(!db||!lobbyId||!sessionToken)return;
- try{
-  const r=await db.rpc('get_lobby_state',{p_room_id:lobbyId,p_player_name:currentPlayer,p_session_token:sessionToken});
-  if(r.error){$('waitingStatus').textContent='Lobi bilgisi yenilenemedi: '+r.error.message;return;}
-  let d=r.data;if(Array.isArray(d))d=d[0]||{};if(typeof d==='string'){try{d=JSON.parse(d);}catch(_){}}
-  const players=Array.isArray(d?.players)?d.players:(Array.isArray(d?.room?.players)?d.room.players:[]);
-  const room=d?.room||d;
-  if(room?.room_type)selectedMode=room.room_type;
-  if(room?.game_mode){selectedGameType=room.game_mode;$('lobbyModeLabel').textContent=(room.room_type==='couple'?'Özel Lobi':'Arkadaş Lobisi')+' · '+gameTypeName(room.game_mode);}
-  const status=room?.status||d?.status||'waiting';
-  const max=room?.max_players||2;
-  $('lobbyHeadline').textContent=`${players.length}/${max} oyuncu lobide.`;
-  if(players.length){
-   $('playersList').innerHTML=players.map(p=>`<div class="player-card"><span>${esc(p.player_name||p.name||'Oyuncu')}</span><span class="status">${p.is_ready?'Hazır':'Bekliyor'}</span></div>`).join('');
-  }else{$('playersList').innerHTML='<p class="muted">Oyuncu bilgisi bekleniyor...</p>';}
-  if(status==='playing'||status==='started'){
-   stopWaitingPolling();
-   showScreen('gameScreen');
-   $('gameStatus').textContent='Oyun başlatıldı. Soru yükleniyor...';
-   if(!gameStarting&&!currentPlayerId)await launchGame();
-   return;
-  }
-  const readyCount=players.filter(p=>p.is_ready===true).length;
-  $('waitingStatus').textContent=players.length<max?'Diğer oyuncu bekleniyor...':`${readyCount}/${players.length} oyuncu hazır.`;
-  const me=players.find(p=>(p.player_name||'').toLocaleLowerCase('tr-TR')===currentPlayer.toLocaleLowerCase('tr-TR'));
-  if(me&&typeof me.is_ready==='boolean')isReady=me.is_ready;
-  $('readyButton').textContent=isReady?'Hazır Değilim':'Hazırım';
-  if(isHost&&sessionStorage.getItem('active_lobby_mode')==='friends')$('startButton').classList.toggle('hidden',!(players.length>=2&&readyCount===players.length));
- }catch(e){console.warn('Lobi durumu:',e);}
-}
-async function toggleReady(){
- if(busy||!lobbyId)return;setBusy(true);say('Hazır durumun güncelleniyor...');
- try{
-  const next=!isReady;
-  const r=await db.rpc('set_lobby_ready',{p_room_id:lobbyId,p_player_name:currentPlayer,p_session_token:sessionToken,p_ready:next});
-  if(r.error)throw new Error('Hazır durumu değiştirilemedi: '+r.error.message);
-  isReady=next;$('readyButton').textContent=isReady?'Hazır Değilim':'Hazırım';say(isReady?'Hazır durumuna geçtin.':'Hazır durumunu geri aldın.');
-  await refreshLobbyState();
- }catch(e){say(e.message||String(e));}
- finally{setBusy(false);}
-}
-async function startLobbyNow(){
- if(busy||!lobbyId)return;setBusy(true);say('Oyun başlatılıyor...');
- try{
-  const r=await db.rpc('start_lobby',{p_room_id:lobbyId,p_player_name:currentPlayer,p_session_token:sessionToken});
-  if(r.error)throw new Error('Oyun başlatılamadı: '+r.error.message);
-  stopWaitingPolling();await launchGame();
- }catch(e){say(e.message||String(e));}
- finally{setBusy(false);}
-}
-async function launchGame(){
- if(gameStarting||!lobbyId||!sessionToken)return;
- gameStarting=true;stopWaitingPolling();stopGamePolling();showScreen('gameScreen');
- $('gameModeLabel').textContent=(selectedMode==='couple'?'Baran & Aslı':'Arkadaşlar')+' · '+gameTypeName(selectedGameType);
- $('questionArea').classList.add('hidden');$('resultArea').classList.add('hidden');$('nextQuestionButton').classList.add('hidden');
- $('gameStatus').textContent='Oyuncu doğrulanıyor...';
- try{
-  const id=await db.rpc('get_my_room_player_id',{p_room_id:lobbyId,p_player_name:currentPlayer,p_session_token:sessionToken});
-  if(id.error)throw new Error('Oyuncu kimliği alınamadı: '+id.error.message);
-  currentPlayerId=id.data;
-  if(!currentPlayerId)throw new Error('Oyuncu kimliği boş döndü.');
-  await loadNextQuestion();
- }catch(e){$('gameStatus').textContent=e.message||String(e);}
- finally{gameStarting=false;}
-}
-function stopGamePolling(){if(gamePollTimer){clearInterval(gamePollTimer);gamePollTimer=null;}}
-function normalizeOptions(raw){
- if(Array.isArray(raw))return raw.map(x=>typeof x==='string'?x:(x?.text??x?.label??x?.value??JSON.stringify(x)));
- if(raw&&typeof raw==='object')return Object.entries(raw).map(([k,v])=>typeof v==='string'?v:(v?.text??v?.label??k));
- return [];
-}
-async function loadNextQuestion(){
- if(!lobbyId||!sessionToken||!currentPlayerId||gameStarting)return;
- stopGamePolling();answerSubmitted=false;gameResultReady=false;selectedAnswer='';currentRound=null;currentQuestion=null;
- $('questionArea').classList.add('hidden');$('resultArea').classList.add('hidden');$('nextQuestionButton').classList.add('hidden');$('gameWaitingPlayers').textContent='';
- $('answerInput').value='';$('answerInput').disabled=false;$('submitAnswerButton').disabled=false;$('submitAnswerButton').textContent='Cevabımı Gönder';
- $('gameStatus').textContent='Yeni soru hazırlanıyor...';
- try{
-  const created=await db.rpc('create_game_round',{p_room_id:lobbyId,p_player_name:currentPlayer,p_session_token:sessionToken});
-  if(created.error)throw new Error('Soru turu oluşturulamadı: '+created.error.message);
-  currentRound=safeData(created.data);
-  if(!currentRound.round_id)throw new Error('Tur kimliği alınamadı.');
-  const q=await db.rpc('get_game_round_question',{p_round_id:currentRound.round_id,p_player_name:currentPlayer,p_session_token:sessionToken});
-  if(q.error)throw new Error('Soru yüklenemedi: '+q.error.message);
-  currentQuestion=safeData(q.data);
-  renderQuestion();
- }catch(e){$('gameStatus').textContent=e.message||String(e);}
-}
-function renderQuestion(){
- if(!currentQuestion)return;
- answerSubmitted=false;selectedAnswer='';
- $('answerInput').value='';$('answerInput').disabled=false;
- $('submitAnswerButton').disabled=false;$('submitAnswerButton').textContent='Cevabımı Gönder';
- $('gameStatus').textContent='Cevabını seç veya yaz. Herkes cevaplayınca sonuç açıklanacak.';
- $('questionMeta').textContent=gameTypeName(selectedGameType)+' · '+(currentRound?.category||'SORU')+' · TUR '+(currentRound?.round_number||'');
- $('questionText').textContent=currentQuestion.question_text||'Soru metni bulunamadı.';
- const options=normalizeOptions(currentQuestion.answer_options);
- const area=$('answerOptions');area.innerHTML='';
- const type=String(currentQuestion.answer_type||'').toLowerCase();
- const isChoice=type.includes('multiple')||type.includes('choice')||options.length>0;
- $('answerInput').classList.toggle('hidden',isChoice&&options.length>0);
- if(isChoice&&options.length){
-  options.forEach(option=>{
-   const b=document.createElement('button');b.type='button';b.className='answer-option';b.textContent=String(option);b.onclick=()=>selectAnswer(String(option),b);area.appendChild(b);
-  });
- }else{$('answerInput').classList.remove('hidden');}
- $('questionArea').classList.remove('hidden');
-}
-function selectAnswer(value,button){
- if(answerSubmitted)return;
- selectedAnswer=value;
- document.querySelectorAll('#answerOptions .answer-option').forEach(b=>b.classList.toggle('selected',b===button));
-}
-async function submitCurrentAnswer(){
- if(answerSubmitted||!currentRound||!currentPlayerId)return;
- const isTextHidden=$('answerInput').classList.contains('hidden');
- const answer=isTextHidden?selectedAnswer:$('answerInput').value.trim();
- if(!answer){$('gameStatus').textContent='Önce bir cevap seç veya yaz.';return;}
- $('submitAnswerButton').disabled=true;$('gameStatus').textContent='Cevabın kaydediliyor...';
- try{
-  const r=await db.rpc('submit_game_answer',{p_round_id:currentRound.round_id,p_player_id:currentPlayerId,p_answer_text:answer,p_answer_type:'own_answer',p_player_token:sessionToken});
-  if(r.error)throw new Error('Cevap kaydedilemedi: '+r.error.message);
-  answerSubmitted=true;$('submitAnswerButton').textContent='Cevabın Kaydedildi';
-  document.querySelectorAll('#answerOptions .answer-option').forEach(b=>b.disabled=true);
-  $('answerInput').disabled=true;
-  $('gameStatus').textContent='Cevabın kaydedildi. Diğer oyuncuların cevapları bekleniyor...';
-  await checkRoundResult();
-  if(!gameResultReady)gamePollTimer=setInterval(checkRoundResult,2500);
- }catch(e){$('submitAnswerButton').disabled=false;$('gameStatus').textContent=e.message||String(e);}
-}
-async function checkRoundResult(){
- if(!currentRound||!answerSubmitted||gameResultReady)return;
- try{
-  const r=await db.rpc('finish_game_round',{p_round_id:currentRound.round_id,p_player_name:currentPlayer,p_session_token:sessionToken});
-  if(r.error)throw new Error(r.error.message);
-  const d=safeData(r.data);
-  if(!d.all_answered){$('gameWaitingPlayers').textContent=`${d.answered_count||0}/${d.total_players||0} oyuncu cevapladı. Diğer oyuncular bekleniyor...`;return;}
-  gameResultReady=true;stopGamePolling();
-  $('questionArea').classList.add('hidden');$('gameWaitingPlayers').textContent='';
-  $('resultArea').classList.remove('hidden');
-  $('resultArea').innerHTML=`<h3>Tur Tamamlandı</h3><p>Doğru cevap:</p><h2>${esc(d.correct_answer??'')}</h2><p class="muted">Bu turda ${Number(d.correct_count)||0}/${Number(d.total_players)||0} oyuncu doğru cevap verdi.</p>`;
-  $('gameStatus').textContent='Herkes cevabını verdi. Yeni tura geçebilirsiniz.';
-  $('nextQuestionButton').classList.remove('hidden');
- }catch(e){$('gameStatus').textContent='Sonuç kontrol edilemedi: '+e.message;}
-}
-async function leaveLobbyNow(){
- if(!lobbyId)return;setBusy(true);say('Lobiden ayrılınıyor...');
- try{
-  const r=await db.rpc('leave_lobby',{p_room_id:lobbyId,p_player_name:currentPlayer,p_session_token:sessionToken});
-  if(r.error)throw new Error('Lobiden ayrılamadın: '+r.error.message);
-  clearLobbyState();showScreen('modeMenu');say('Lobiden ayrıldın.');
-  if(selectedMode==='friends'){refreshLobbies();lobbyTimer=setInterval(refreshLobbies,15000);}
- }catch(e){say(e.message||String(e));}
- finally{setBusy(false);}
-}
-function clearLobbyState(){
- stopWaitingPolling();stopGamePolling();lobbyId='';isReady=false;isHost=false;currentPlayerId='';currentRound=null;currentQuestion=null;answerSubmitted=false;gameResultReady=false;gameStarting=false;selectedAnswer='';
- ['active_lobby_id','active_lobby_mode','active_lobby_game'].forEach(k=>sessionStorage.removeItem(k));
-}
-function backFromWaiting(){leaveLobbyNow();}
-function returnFromGame(){if(lobbyId){leaveLobbyNow();return;}stopGamePolling();showScreen('mainMenu');}
-window.addEventListener('beforeunload',()=>{stopPresence();stopLobbyPolling();stopWaitingPolling();stopGamePolling();});
-window.addEventListener('DOMContentLoaded',init);
-</script>
-</body>
-</html>
+async function createLobbyNow(){if(busy)return;if(!selectedGameType){say('Önce bir oyun türü seç.');return;}if(selectedMode==='couple'&&!['Baran','Aslı'].includes(currentPlayer)){say('Özel lobiye yalnızca Baran ve Aslı katılabilir.');return;}const max=selectedMode==='couple'?2:Number($('maxPlayers').value);setBusy(true);say('Lobi oluşturuluyor...');try{const r=await db.rpc('create_lobby',{p_player_name:currentPlayer,p_session_token:sessionToken,p_room_type:selectedMode,p_game_mode:selectedGameType,p_max_players:max});if(r.error){say('Lobi oluşturulamadı: '+r.error.message);return;}const d=Array.isArray(r.data)?r.data[0]:r.data;lobbyId=d.room_id;sessionStorage.setItem('active_lobby_id',lobbyId);sessionStorage.setItem('active_lobby_mode',selectedMode);sessionStorage.setItem('active_lobby_game',selectedGameType);isHost=true;isReady=false;showWaiting();}catch(e){say('Bağlantı hatası: '+e.message);}finally{setBusy(false);}}
+async function refreshLobbies(){if(!sessionToken||!selectedMode)return;const r=await db.rpc('get_available_lobbies',{p_player_name:currentPlayer,p_session_token:sessionToken});if(r.error){$('lobbyList').innerHTML='<p class="muted">Lobiler şu an yüklenemedi.</p>';return;}let arr=Array.isArray(r.data)?r.data:(r.data?.lobbies||[]);arr=arr.filter(x=>(x.room_type||x.type)===selectedMode);if(!arr.length){$('lobbyList').innerHTML='<p class="muted">Şu an katılabileceğin bekleyen lobi yok. Yeni lobi oluşturabilirsin.</p>';return;}$('lobbyList').innerHTML=arr.map((l,i)=>{const id=l.room_id||l.id;const count=l.player_count??l.players?.length??0;const max=l.max_players||2;const names=(l.players||[]).map(p=>esc(p.player_name)).join(', ');return `<div class="lobby-card"><div><b>${selectedMode==='couple'?'Özel Lobi':'Arkadaş Lobisi'}</b></div><div class="muted">${count}/${max} oyuncu · ${esc(l.game_mode||'Karışık')}</div><div class="muted">${names}</div><button onclick="joinLobbyNow('${esc(id)}')">Katıl</button></div>`;}).join('');}
+async function joinLobbyNow(id){if(busy)return;setBusy(true);say('Lobiye katılınıyor...');try{const r=await db.rpc('join_lobby',{p_room_id:id,p_player_name:currentPlayer,p_session_token:sessionToken});if(r.error){say('Lobiye katılınamadı: '+r.error.message);return;}lobbyId=id;sessionStorage.setItem('active_lobby_id',id);isHost=false;isReady=false;showWaiting();}catch(e){say('Bağlantı hatası: '+e.message);}finally{setBusy(false);}}
+function showWaiting(){$('mainMenu').classList.add('hidden');$('modeMenu').classList.add('hidden');$('gameScreen').classList.add('hidden');$('waitingRoom').classList.remove('hidden');$('lobbyModeLabel').textContent=selectedMode==='couple'?'Baran & Aslı':'Arkadaş Lobisi';$('readyButton').textContent='Hazırım';$('readyButton').classList.remove('hidden');$('startButton').classList.add('hidden');stopLobbyPolling();refreshLobbyState();lobbyTimer=setInterval(refreshLobbyState,3000);say('Lobiye bağlandın.');}
+async function refreshLobbyState(){if(!lobbyId||!sessionToken)return;const r=await db.rpc('get_lobby_state',{p_room_id:lobbyId,p_player_name:currentPlayer,p_session_token:sessionToken});if(r.error){say('Lobi durumu alınamadı: '+r.error.message);return;}const d=r.data||{};const players=d.players||[];isHost=!!players.find(p=>p.player_name===currentPlayer)?.is_host;$('playersList').innerHTML=players.map(p=>`<div class="player-card"><span>${esc(p.player_name)}</span><span class="status">${p.is_ready?'Hazır':'Bekliyor'}${p.is_host?' · Kurucu':''}</span></div>`).join('')||'<p>Oyuncular bekleniyor...</p>';$('waitingStatus').textContent=`${d.ready_count??players.filter(p=>p.is_ready).length}/${d.player_count??players.length} oyuncu hazır`;
+if(d.status==='playing'){$('waitingRoom').classList.add('hidden');$('gameScreen').classList.remove('hidden');$('gameStatus').textContent='Oyun başladı. Sorular hazırlanıyor...';stopLobbyPolling();say('Oyun başladı.');beginGame();return;}
+if(selectedMode==='couple'){$('lobbyHeadline').textContent=players.length<2?(currentPlayer==='Baran'?'Baş Belası bekleniyor...':'Ömür Törpüsü bekleniyor...'):'İkiniz de hazırsanız mücadele başlayacak.';}else{$('lobbyHeadline').textContent='Ekibin tamamlanıyor. En az 2 oyuncu gerekli.';}
+$('readyButton').textContent=isReady?'Hazır durumunu geri al':'Hazırım';if(isHost&&players.length>=2&&players.every(p=>p.is_ready))$('startButton').classList.remove('hidden');else $('startButton').classList.add('hidden');}
+async function toggleReady(){if(!lobbyId)return;setBusy(true);try{const next=!isReady;const r=await db.rpc('set_lobby_ready',{p_room_id:lobbyId,p_player_name:currentPlayer,p_session_token:sessionToken,p_ready:next});if(r.error){say('Hazır durumu değiştirilemedi: '+r.error.message);return;}isReady=next;await refreshLobbyState();}catch(e){say('Bağlantı hatası: '+e.message);}finally{setBusy(false);}}
+async function startLobbyNow(){if(!lobbyId)return;setBusy(true);say('Oyun başlatılıyor...');try{const r=await db.rpc('start_lobby',{p_room_id:lobbyId,p_player_name:currentPlayer,p_session_token:sessionToken});if(r.error){say('Oyun başlatılamadı: '+r.error.message);return;}if(r.data!==true){say('Başlatmak için en az iki oyuncu ve herkesin hazır olması gerekiyor.');return;}await refreshLobbyState();}catch(e){say('Bağlantı hatası: '+e.message);}finally{setBusy(false);}}
+async function leaveLobbyNow(){if(!lobbyId)return;setBusy(true);try{const r=await db.rpc('leave_lobby',{p_room_id:lobbyId,p_player_name:currentPlayer,p_session_token:sessionToken});if(r.error){say('Lobiden ayrılamadın: '+r.error.message);return;}lobbyId='';isReady=false;isHost=false;sessionStorage.removeItem('active_lobby_id');stopLobbyPolling();$('waitingRoom').classList.add('hidden');$('mainMenu').classList.remove('hidden');say('Lobiden ayrıldın.');}catch(e){say('Bağlantı hatası: '+e.message);}finally{setBusy(false);}}
+function stopGamePolling(){if(gamePollTimer){clearInterval(gamePollTimer);gamePollTimer=null;}gamePollBusy=false;}
+function resetGameQuestion(){ $('questionArea').classList.add('hidden');$('resultArea').classList.add('hidden');$('answerChoices').innerHTML='';$('writtenAnswer').value='';$('writtenAnswer').classList.add('hidden');$('sendAnswerButton').classList.remove('hidden');$('sendAnswerButton').disabled=false;answerSubmitted=false;selectedAnswer=''; }
+async function beginGame(){stopGamePolling();resetGameQuestion();$('exitGameButton').classList.remove('hidden');$('gameStatus').textContent='Soru hazırlanıyor...';try{await loadGameRound();}catch(e){$('gameStatus').textContent='Oyun başlatılamadı: '+e.message;say('Oyun hatası: '+e.message);}}
+async function loadGameRound(){stopGamePolling();resetGameQuestion();const r=await db.rpc('create_game_round',{p_room_id:lobbyId,p_player_name:currentPlayer,p_session_token:sessionToken});if(r.error)throw new Error(r.error.message);currentRound=Array.isArray(r.data)?r.data[0]:r.data;if(!currentRound?.round_id)throw new Error('Tur bilgisi alınamadı.');await loadGameQuestion();gamePollTimer=setInterval(pollGameRound,2500);}
+async function loadGameQuestion(){const r=await db.rpc('get_game_round_question',{p_round_id:currentRound.round_id,p_player_name:currentPlayer,p_session_token:sessionToken});if(r.error)throw new Error(r.error.message);currentQuestion=r.data||{};const me=await db.rpc('get_my_room_player_id',{p_room_id:lobbyId,p_player_name:currentPlayer,p_session_token:sessionToken});if(me.error)throw new Error(me.error.message);currentRoomPlayerId=typeof me.data==='string'?me.data:(me.data?.player_id||me.data?.id||me.data?.room_player_id);if(!currentRoomPlayerId)throw new Error('Oyuncu kimliği alınamadı.');renderGameQuestion();}
+function renderGameQuestion(){resetGameQuestion();const q=currentQuestion;const prediction=!!q.prediction_enabled;const target=!!q.is_target_player;const guessing=q.status==='guessing';$('roundBadge').textContent='Tur '+(currentRound.round_number||'');$('categoryBadge').textContent=q.category||'Mücadele';$('questionText').textContent=q.question_text||'Soru yüklenemedi';$('questionRole').textContent=prediction?(guessing?'Hedef oyuncunun cevabını tahmin et':target?'Bu soruyu önce sen cevaplayacaksın':'Hedef oyuncu cevaplıyor'):'Herkes kendi cevabını verecek';$('gameStatus').textContent=guessing?'Tahmin aşaması başladı.':prediction?(target?'Cevabını gönder, diğerleri tahmin etsin.':'Hedef oyuncunun cevabı bekleniyor.'):'Cevabını gönder.';
+const canAnswer=prediction?(guessing?!target:target):true;
+if(!canAnswer){$('sendAnswerButton').classList.add('hidden');$('questionArea').classList.remove('hidden');return;}
+const answerType=q.answer_type||'written';const options=Array.isArray(q.answer_options)?q.answer_options:(q.answer_options?.options||[]);
+if(answerType==='multiple_choice'&&options.length){$('answerChoices').innerHTML=options.map((o,i)=>{const v=typeof o==='string'?o:(o.value??o.label??o.text??String(o));return `<button type="button" class="choice" data-answer="${esc(v)}" onclick="chooseGameAnswer(this)">${esc(typeof o==='string'?o:(o.label??o.text??o.value??v))}</button>`;}).join('');}
+else $('writtenAnswer').classList.remove('hidden');
+$('questionArea').classList.remove('hidden');}
+function chooseGameAnswer(btn){if(answerSubmitted)return;selectedAnswer=btn.dataset.answer||'';document.querySelectorAll('#answerChoices button').forEach(b=>b.classList.toggle('active',b===btn));}
+async function sendGameAnswer(){if(answerSubmitted||!currentQuestion)return;const q=currentQuestion;const options=Array.isArray(q.answer_options)?q.answer_options:(q.answer_options?.options||[]);let answer=options.length?selectedAnswer:$('writtenAnswer').value.trim();if(!answer){say(options.length?'Bir seçenek seç.':'Cevabını yaz.');return;}const prediction=!!q.prediction_enabled;const type=prediction&&q.status==='guessing'?'guess':'own_answer';$('sendAnswerButton').disabled=true;try{const r=await db.rpc('submit_game_answer',{p_round_id:currentRound.round_id,p_player_id:currentRoomPlayerId,p_answer_text:answer,p_answer_type:type,p_player_token:sessionToken});if(r.error)throw new Error(r.error.message);answerSubmitted=true;$('sendAnswerButton').classList.add('hidden');$('gameStatus').textContent=type==='own_answer'&&prediction?'Cevabın kaydedildi. Diğer oyuncuların tahminleri bekleniyor.':'Cevabın kaydedildi. Diğer oyuncular bekleniyor.';say('Cevabın kaydedildi.');await pollGameRound();}catch(e){$('sendAnswerButton').disabled=false;say('Cevap gönderilemedi: '+e.message);}}
+async function pollGameRound(){if(gamePollBusy||!currentRound||!sessionToken)return;gamePollBusy=true;try{const r=await db.rpc('finish_game_round',{p_round_id:currentRound.round_id,p_player_name:currentPlayer,p_session_token:sessionToken});if(r.error)throw new Error(r.error.message);const d=r.data||{};if(d.status==='guessing'&&currentQuestion?.status!=='guessing'){await loadGameQuestion();return;}if(d.all_answered&&d.status==='completed'){stopGamePolling();showGameResult(d);return;}if(d.waiting_for_target){$('gameStatus').textContent='Hedef oyuncunun cevabı bekleniyor...';}else if(d.status==='guessing'){$('gameStatus').textContent=`Tahminler bekleniyor: ${d.answered_count??0}/${d.total_players??0}`;}}catch(e){console.warn('Tur kontrolü:',e.message);$('gameStatus').textContent='Bağlantı kontrol ediliyor...';}finally{gamePollBusy=false;}}
+function showGameResult(d){$('questionArea').classList.add('hidden');$('resultArea').classList.remove('hidden');$('resultTitle').textContent='Tur tamamlandı';if(d.revealed_answer!==undefined){$('resultText').textContent='Hedef oyuncunun cevabı: '+d.revealed_answer+'. Doğru tahmin sayısı: '+(d.correct_count??0)+'/'+(d.total_players??0)+'.';}else{$('resultText').textContent='Doğru cevap: '+(d.correct_answer??'')+'. Doğru cevap veren oyuncu sayısı: '+(d.correct_count??0)+'/'+(d.total_players??0)+'.';}$('gameStatus').textContent='Bu tur tamamlandı.';}
+async function nextGameRound(){if(!lobbyId)return;$('resultArea').classList.add('hidden');$('gameStatus').textContent='Sonraki soru hazırlanıyor...';try{await loadGameRound();}catch(e){$('gameStatus').textContent='Sonraki tur açılamadı: '+e.message;say('Tur hatası: '+e.message);}}
+function exitGameToMenu(){stopGamePolling();$('gameScreen').classList.add('hidden');$('mainMenu').classList.remove('hidden');say('Oyun ekranından çıktın. Lobi kaydı korunuyor.');}
+function logout(){stopPresence();stopLobbyPolling();stopGamePolling();sessionToken='';currentPlayer='';lobbyId='';$('app').classList.add('hidden');$('login').classList.remove('hidden');}
+window.addEventListener('pagehide',()=>{stopPresence();stopLobbyPolling();stopGamePolling();});document.addEventListener('DOMContentLoaded',()=>{autoLogin();const splash=$('splash');setTimeout(()=>{splash.classList.add('hide');setTimeout(()=>splash.remove(),750);},1800);});
+if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('SW:',e)));}
+</script></body></html>
