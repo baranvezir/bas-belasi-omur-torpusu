@@ -166,23 +166,6 @@ main.theme-friends.theme-knowledge .choice{background:linear-gradient(120deg,rgb
 #modeDescription{max-width:390px;margin:0 auto 10px}
 #login{margin-top:20px}
 #loginButton{margin-top:12px}
-
-/* Ana ekran: başlıkları ve kart metinlerini dengeli biçimde ortala */
-#siteShell>.signature,
-#siteShell>h1,
-#siteShell>#tagline,
-#app>#welcome,
-#mainMenu,
-#mainMenu>.panel{ text-align:center; }
-#mainMenu>h2{margin-top:18px;margin-bottom:8px}
-#mainMenu>p{margin:0 auto 18px;max-width:360px}
-#mainMenu>.panel{padding:24px 20px}
-#mainMenu>.panel h3{margin:3px 0 12px;letter-spacing:1.35px}
-#mainMenu>.panel p{max-width:360px;margin:0 auto 12px}
-#mainMenu>.panel button{max-width:100%;margin:15px auto 0;display:block}
-#app>#welcome{line-height:1.35;margin:8px auto 20px;max-width:440px}
-#mainMenu #onlineList{text-align:left}
-.footer{text-align:center}
 @media(max-width:420px){
  body{padding:12px 9px 22px;align-items:flex-start}
  main{padding:25px 16px 20px;border-radius:25px;margin:auto 0}
@@ -194,6 +177,58 @@ main.theme-friends.theme-knowledge .choice{background:linear-gradient(120deg,rgb
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
 }
+
+
+/* BARAN & ASLI — ayrı, romantik ve zarif atmosfer */
+.rose-particles{display:none;position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.theme-couple .rose-particles{display:block}
+.rose-particles span{position:absolute;left:var(--x);top:var(--y);font-size:var(--s);color:#fff8fc;opacity:0;filter:drop-shadow(0 0 7px rgba(255,235,247,.75));animation:roseDrift var(--t) ease-in-out infinite;animation-delay:var(--d)}
+.rose-particles span:nth-child(1){--x:5%;--y:19%;--s:17px;--t:13s;--d:-2s}
+.rose-particles span:nth-child(2){--x:87%;--y:13%;--s:14px;--t:16s;--d:-8s}
+.rose-particles span:nth-child(3){--x:92%;--y:37%;--s:12px;--t:12s;--d:-4s}
+.rose-particles span:nth-child(4){--x:8%;--y:48%;--s:13px;--t:17s;--d:-11s}
+.rose-particles span:nth-child(5){--x:82%;--y:61%;--s:18px;--t:15s;--d:-6s}
+.rose-particles span:nth-child(6){--x:14%;--y:77%;--s:11px;--t:14s;--d:-9s}
+.rose-particles span:nth-child(7){--x:94%;--y:84%;--s:16px;--t:18s;--d:-13s}
+.rose-particles span:nth-child(8){--x:48%;--y:8%;--s:12px;--t:16s;--d:-3s}
+.rose-particles span:nth-child(9){--x:57%;--y:92%;--s:13px;--t:19s;--d:-10s}
+.rose-particles span:nth-child(10){--x:3%;--y:91%;--s:14px;--t:15s;--d:-7s}
+.rose-particles span:nth-child(11){--x:73%;--y:27%;--s:10px;--t:13s;--d:-5s}
+.rose-particles span:nth-child(12){--x:28%;--y:63%;--s:12px;--t:17s;--d:-12s}
+@keyframes roseDrift{0%{transform:translate3d(0,22px,0) rotate(-15deg) scale(.75);opacity:0}18%{opacity:.46}55%{transform:translate3d(12px,-16px,0) rotate(12deg) scale(1);opacity:.34}100%{transform:translate3d(-8px,-65px,0) rotate(28deg) scale(.8);opacity:0}}
+main.theme-couple{--local-accent:#f0c9dc;--pink:#f8e8f0;--pink2:#d9a9c1;--gold:#ead5a9;position:relative;background:radial-gradient(ellipse at 50% 0%,rgba(142,78,111,.30),transparent 42%),radial-gradient(ellipse at 0% 70%,rgba(104,69,105,.18),transparent 38%),linear-gradient(155deg,#281927 0%,#1b1421 48%,#100e18 100%);border:1px solid rgba(242,211,229,.32);box-shadow:0 28px 90px rgba(0,0,0,.55),0 0 55px rgba(219,157,190,.16),inset 0 1px 0 rgba(255,255,255,.12)}
+main.theme-couple:before{background:linear-gradient(135deg,rgba(255,244,250,.055),transparent 28%,rgba(230,183,208,.035) 70%,transparent)}
+main.theme-couple:after{width:340px;height:340px;right:-190px;top:-170px;background:#e9b9d1;opacity:.11;filter:blur(42px)}
+.theme-couple .signature{position:relative;z-index:1;text-align:center;letter-spacing:7px;color:#e8d4b0;font-size:11px;margin:2px 0 22px}
+.theme-couple .couple-decor{position:relative;z-index:1;height:86px;max-width:290px;gap:58px;margin-bottom:7px}
+.theme-couple .mascot{width:62px;height:62px;filter:drop-shadow(0 7px 15px rgba(0,0,0,.38))}
+.theme-couple .mascot-heart{color:#f8dce9;text-shadow:0 0 12px rgba(255,220,239,.7)}
+.theme-couple .rose-line{position:relative;z-index:1;color:#fff7fb;opacity:.75;letter-spacing:10px;font-size:14px;margin:9px 0 18px;text-shadow:0 0 15px rgba(255,231,243,.6)}
+.theme-couple #app{position:relative;z-index:1}
+.theme-couple #welcome{color:#f7dce9;text-align:center;font-family:'Playfair Display',serif;font-size:clamp(25px,6vw,32px);line-height:1.35;margin:8px 0 22px;text-shadow:0 0 24px rgba(235,174,204,.22)}
+.theme-couple #modeMenu{text-align:center;position:relative;z-index:1;padding-top:4px}
+.theme-couple #modeMenu>.back{margin:0 auto 22px;background:linear-gradient(145deg,#f0dce7,#b98ba8);color:#432b3c;border:1px solid rgba(255,255,255,.5);box-shadow:0 8px 24px rgba(218,160,192,.2)}
+.theme-couple #modeTitle{font-family:'Playfair Display',serif;font-size:clamp(30px,7vw,38px);font-weight:700;letter-spacing:-.5px;color:#f6dce9;margin:6px 0 12px;text-shadow:0 5px 25px rgba(235,174,204,.18)}
+.theme-couple #modeDescription{max-width:350px;margin:0 auto 20px;color:#d8c3d0;font-size:14px;line-height:1.8}
+.theme-couple #modeMenu>.panel{margin-top:18px;padding:23px 18px;border-radius:25px;text-align:left;background:linear-gradient(145deg,rgba(255,239,248,.075),rgba(32,19,31,.62));border:1px solid rgba(236,196,218,.24);box-shadow:0 15px 35px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.07)}
+.theme-couple #modeMenu>.panel h3{color:#f1d4e2;font-family:'Manrope',sans-serif;font-size:12px;letter-spacing:2.4px;text-align:center;margin:0 0 18px}
+.theme-couple #gameTypes{gap:11px}
+.theme-couple #gameTypes button{min-height:66px;padding:16px 14px;border-radius:18px;text-align:center;font-size:14px;line-height:1.45;color:#fff2f8;background:linear-gradient(115deg,rgba(105,66,91,.92),rgba(67,49,78,.96));border:1px solid rgba(244,210,229,.25);box-shadow:0 8px 22px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.12)}
+.theme-couple #gameTypes button:active{transform:scale(.985)}
+.theme-couple #gameTypes button.active{background:linear-gradient(115deg,#87617e,#5b4a72);border:1px solid #e9d4ad;box-shadow:0 0 0 1px rgba(233,212,173,.25),0 0 25px rgba(232,196,218,.18)}
+.theme-couple #modeMenu>.panel:nth-of-type(2),.theme-couple #modeMenu>.panel:nth-of-type(3){text-align:center}
+.theme-couple #modeMenu>.panel:nth-of-type(2) h3,.theme-couple #modeMenu>.panel:nth-of-type(3) h3{text-align:center}
+.theme-couple #maxPlayers{max-width:100%;background:rgba(17,12,20,.72);border-color:rgba(235,196,218,.3)}
+.theme-couple #modeMenu>button:last-child{margin-top:18px;min-height:58px;border-radius:18px;background:linear-gradient(110deg,#d39bb7,#9b789f);color:#2d1b2a;border:1px solid rgba(255,244,250,.5);box-shadow:0 12px 30px rgba(197,135,169,.25);letter-spacing:.2px}
+.theme-couple #waitingRoom,.theme-couple #gameScreen{position:relative;z-index:1;background:linear-gradient(145deg,rgba(255,239,248,.08),rgba(31,18,31,.78));border-color:rgba(236,196,218,.3);border-radius:25px}
+.theme-couple #waitingRoom h2,.theme-couple #gameScreen h2{font-family:'Playfair Display',serif;text-align:center;color:#f5dce8}
+.theme-couple #questionArea{background:rgba(255,241,248,.07);border-color:rgba(236,196,218,.24)}
+.theme-couple #questionText{text-align:center;color:#fff0f7}
+.theme-couple #resultArea{background:linear-gradient(145deg,rgba(100,57,84,.72),rgba(35,21,39,.96));border-color:rgba(242,211,229,.4)}
+.theme-couple .footer{position:relative;z-index:1;text-align:center;color:#e7d3b2}
+.theme-couple #message{text-align:center}
+@media(max-width:420px){.theme-couple .couple-decor{height:76px;gap:48px}.theme-couple .mascot{width:56px;height:56px}.theme-couple #modeMenu>.panel{padding:21px 14px}.theme-couple #gameTypes button{min-height:62px}}
+
 </style>
 </head>
 <body>
@@ -205,6 +240,9 @@ main.theme-friends.theme-knowledge .choice{background:linear-gradient(120deg,rgb
 </div>
 
 <main id="siteShell">
+ <div class="rose-particles" aria-hidden="true">
+  <span>✿</span><span>❀</span><span>✧</span><span>✿</span><span>❀</span><span>✧</span><span>✿</span><span>❀</span><span>✧</span><span>✿</span><span>❀</span><span>✧</span>
+ </div>
  <div class="signature">BARAN <span>♡</span> ASLI</div>
  <div class="couple-decor" aria-hidden="true">
   <div class="mascot">
