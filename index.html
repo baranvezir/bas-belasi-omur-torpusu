@@ -203,6 +203,33 @@ input::placeholder{color:#bda8bb}
  button{padding:13px 9px}
  .panel{padding:14px 11px}
 }
+ #resultArea{
+ padding:28px 16px;
+ text-align:center;
+}
+
+#resultTitle{
+ font-size:clamp(38px,11vw,52px);
+ font-weight:900;
+ letter-spacing:3px;
+ margin:10px 0 18px;
+}
+
+#resultArea.result-correct #resultTitle{
+ color:#65ef91;
+ text-shadow:0 0 12px #36d96b,0 0 28px #36d96b88;
+}
+
+#resultArea.result-wrong #resultTitle{
+ color:#ff647d;
+ text-shadow:0 0 12px #ff405f,0 0 28px #ff405f88;
+}
+
+#resultText{
+ white-space:pre-line;
+ font-size:18px;
+ line-height:1.7;
+}
 </style>
 </head>
 <body>
@@ -815,7 +842,8 @@ async function pollGameRound(){
   const d=r.data||{};
 
   if(d.status==='guessing'&&currentQuestion?.status!=='guessing'){
-   await loadGameQuestion();return;
+   await loadGameQuestion();
+   return;
   }
 
   if(d.all_answered&&d.status==='completed'){
@@ -842,6 +870,7 @@ async function showGameResult(){
  $('questionArea').classList.add('hidden');
  $('resultArea').classList.remove('hidden');
  $('resultArea').classList.remove('result-correct','result-wrong','result-target');
+
  $('resultTitle').textContent='SONUCUN';
  $('resultText').textContent='Sonucun hazırlanıyor...';
 
@@ -856,25 +885,25 @@ async function showGameResult(){
   const result=r.data||{};
 
   if(!result.ready){
-   $('resultTitle').textContent='SONUCUN HAZIRLANIYOR';
-   $('resultText').textContent='Sonucun henüz alınamadı. Birazdan tekrar deneyebilirsin.';
-   $('gameStatus').textContent='Tur tamamlandı.';
+   $('resultTitle').textContent='SONUÇ BEKLENİYOR';
+   $('resultText').textContent='Sonucun henüz alınamadı.';
    return;
   }
 
   if(result.is_target){
    $('resultArea').classList.add('result-target');
    $('resultTitle').textContent='CEVABIN KAYDEDİLDİ';
-   $('resultText').textContent='Bu soruda sen hedef oyuncuydun.';
+   $('resultText').textContent='';
    $('gameStatus').textContent='Tur tamamlandı.';
    return;
   }
 
   const correct=result.is_correct===true;
-  $('resultArea').classList.add(correct?'result-correct':'result-wrong');
+  const answer=result.correct_answer??'';
 
   if(correct){
-   $('resultTitle').textContent='DOĞRU';
+   $('resultArea').classList.add('result-correct');
+   $('resultTitle').textContent='DOĞRU!';
 
    if(selectedMode==='couple'){
     $('resultText').textContent=currentPlayer==='Baran'
@@ -886,18 +915,21 @@ async function showGameResult(){
     $('resultText').textContent='';
    }
   }else{
-   $('resultTitle').textContent='YANLIŞ';
-   $('resultText').textContent=selectedMode==='couple'
-    ?'Uydurma uydurukçu'
-    :'';
+   $('resultArea').classList.add('result-wrong');
+   $('resultTitle').textContent='YANLIŞ!';
+
+   if(selectedMode==='couple'){
+    $('resultText').textContent='Uydurma uydurukçu\nDoğru cevap: '+answer;
+   }else{
+    $('resultText').textContent='Doğru cevap: '+answer;
+   }
   }
 
   $('gameStatus').textContent='Tur tamamlandı.';
  }catch(e){
   console.error('Kişisel sonuç alınamadı:',e);
   $('resultTitle').textContent='SONUÇ ALINAMADI';
-  $('resultText').textContent='Kişisel sonucun yüklenirken bir sorun oluştu.';
-  $('gameStatus').textContent='Tur tamamlandı.';
+  $('resultText').textContent='Sonuç yüklenirken hata oluştu.';
  }
 }
 
