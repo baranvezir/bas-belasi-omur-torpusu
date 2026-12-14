@@ -229,6 +229,62 @@ main.theme-couple:after{width:340px;height:340px;right:-190px;top:-170px;backgro
 .theme-couple #message{text-align:center}
 @media(max-width:420px){.theme-couple .couple-decor{height:76px;gap:48px}.theme-couple .mascot{width:56px;height:56px}.theme-couple #modeMenu>.panel{padding:21px 14px}.theme-couple #gameTypes button{min-height:62px}}
 
+
+
+/* SON DOKUNUS: özel alanda tam hizalama ve daha görünür beyaz gül/kalp süzülmeleri */
+main.theme-couple{ text-align:center; }
+.theme-couple > :not(.rose-particles){position:relative;z-index:1}
+.theme-couple h1,.theme-couple h2,.theme-couple h3,
+.theme-couple p,.theme-couple .signature,.theme-couple .footer,
+.theme-couple #welcome,.theme-couple #modeTitle,.theme-couple #modeDescription,
+.theme-couple #message,.theme-couple #gameStatus,.theme-couple #lobbyHeadline,
+.theme-couple #waitingStatus,.theme-couple #questionRole,.theme-couple #questionText,
+.theme-couple #resultTitle,.theme-couple #resultText{ text-align:center; margin-left:auto; margin-right:auto; }
+.theme-couple #modeMenu>.panel,
+.theme-couple #waitingRoom,.theme-couple #gameScreen,
+.theme-couple #questionArea,.theme-couple #resultArea{ text-align:center; }
+.theme-couple #modeMenu>.panel h3,
+.theme-couple #modeMenu>.panel p{ text-align:center; }
+.theme-couple #modeMenu>.panel .muted{ text-align:center; }
+.theme-couple #gameTypes button,.theme-couple #modeMenu>button:last-child,
+.theme-couple #waitingRoom button,.theme-couple #gameScreen button{ text-align:center; }
+.theme-couple input,.theme-couple select{ text-align:center; }
+.theme-couple input::placeholder{ text-align:center; }
+.theme-couple .player-card,.theme-couple .lobby-card{ text-align:center; justify-content:center; }
+.theme-couple .topline{justify-content:center;flex-wrap:wrap}
+.theme-couple .topline .pill{justify-content:center}
+.rose-particles{z-index:0;}
+.rose-particles span{
+ color:#fffafd;opacity:0;
+ filter:drop-shadow(0 0 5px rgba(255,245,251,.9)) drop-shadow(0 0 12px rgba(245,218,235,.48));
+ text-shadow:0 0 8px rgba(255,255,255,.65);
+ animation:roseDrift var(--t) ease-in-out infinite;will-change:transform,opacity;
+}
+.rose-particles span:nth-child(1){--x:4%;--y:15%;--s:19px;--t:15s;--d:-2s}
+.rose-particles span:nth-child(2){--x:89%;--y:18%;--s:20px;--t:17s;--d:-8s}
+.rose-particles span:nth-child(3){--x:93%;--y:39%;--s:17px;--t:14s;--d:-4s}
+.rose-particles span:nth-child(4){--x:7%;--y:43%;--s:18px;--t:18s;--d:-11s}
+.rose-particles span:nth-child(5){--x:84%;--y:59%;--s:21px;--t:16s;--d:-6s}
+.rose-particles span:nth-child(6){--x:13%;--y:73%;--s:17px;--t:15s;--d:-9s}
+.rose-particles span:nth-child(7){--x:95%;--y:82%;--s:19px;--t:19s;--d:-13s}
+.rose-particles span:nth-child(8){--x:49%;--y:7%;--s:16px;--t:17s;--d:-3s}
+.rose-particles span:nth-child(9){--x:57%;--y:91%;--s:18px;--t:20s;--d:-10s}
+.rose-particles span:nth-child(10){--x:2%;--y:88%;--s:20px;--t:16s;--d:-7s}
+.rose-particles span:nth-child(11){--x:74%;--y:28%;--s:16px;--t:14s;--d:-5s}
+.rose-particles span:nth-child(12){--x:27%;--y:64%;--s:18px;--t:18s;--d:-12s}
+.rose-particles span:nth-child(13){--x:18%;--y:28%;--s:15px;--t:21s;--d:-15s}
+.rose-particles span:nth-child(14){--x:78%;--y:75%;--s:17px;--t:19s;--d:-4s}
+.rose-particles span:nth-child(15){--x:37%;--y:86%;--s:16px;--t:17s;--d:-9s}
+.rose-particles span:nth-child(16){--x:63%;--y:48%;--s:18px;--t:22s;--d:-17s}
+.rose-particles span:nth-child(17){--x:10%;--y:57%;--s:16px;--t:18s;--d:-6s}
+.rose-particles span:nth-child(18){--x:88%;--y:5%;--s:17px;--t:20s;--d:-12s}
+@keyframes roseDrift{
+ 0%{transform:translate3d(0,28px,0) rotate(-18deg) scale(.72);opacity:0}
+ 18%{opacity:.72}
+ 52%{transform:translate3d(13px,-17px,0) rotate(12deg) scale(1);opacity:.52}
+ 100%{transform:translate3d(-9px,-78px,0) rotate(27deg) scale(.82);opacity:0}
+}
+
 </style>
 </head>
 <body>
@@ -241,7 +297,9 @@ main.theme-couple:after{width:340px;height:340px;right:-190px;top:-170px;backgro
 
 <main id="siteShell">
  <div class="rose-particles" aria-hidden="true">
-  <span>✿</span><span>❀</span><span>✧</span><span>✿</span><span>❀</span><span>✧</span><span>✿</span><span>❀</span><span>✧</span><span>✿</span><span>❀</span><span>✧</span>
+  <span>❀</span><span>♡</span><span>✿</span><span>ღ</span><span>❀</span><span>♡</span>
+  <span>✿</span><span>❀</span><span>ღ</span><span>♡</span><span>❀</span><span>✿</span>
+  <span>♡</span><span>❀</span><span>ღ</span><span>✿</span><span>♡</span><span>❀</span>
  </div>
  <div class="signature">BARAN <span>♡</span> ASLI</div>
  <div class="couple-decor" aria-hidden="true">
