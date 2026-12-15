@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -10,6 +11,7 @@
 <link rel="icon" type="image/png" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <title>Baş Belası & Ömür Törpüsü</title>
+<!-- Güncelleme: fiziksel/ekran sayısal şifre tuş takımı -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap');
@@ -98,7 +100,8 @@ select option{background:#21192d;color:#fff}
 .pill{display:inline-flex;align-items:center;border:1px solid rgba(220,174,211,.25);border-radius:99px;padding:7px 11px;color:#f0c8e0;font-size:11px;font-weight:700;margin:3px;background:rgba(255,255,255,.045)}
 .divider{height:1px;background:var(--line);margin:14px 0}
 .small{font-size:12px}
-.footer{margin-top:23px;color:var(--gold);font-size:12px;font-weight:700;letter-spacing:1px}
+.footer{display:none;margin-top:23px;color:var(--gold);font-size:12px;font-weight:700;letter-spacing:1px}
+.theme-couple .footer{display:block}
 .loading{opacity:.7;pointer-events:none}
 #splash{position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 50% 42%,#482b4d,#100d19 72%);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .7s ease}
 #splash img{width:130px;height:130px;object-fit:contain;border-radius:30px;filter:drop-shadow(0 0 25px #e8a2d5);animation:glow 2s infinite alternate}
@@ -166,6 +169,12 @@ main.theme-friends.theme-knowledge .choice{background:linear-gradient(120deg,rgb
 #modeDescription{max-width:390px;margin:0 auto 10px}
 #login{margin-top:20px}
 #loginButton{margin-top:12px}
+#password{caret-color:transparent;letter-spacing:5px;text-align:center;font-weight:800}
+#passwordKeypad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 14px}
+#passwordKeypad button{margin:0;min-height:52px;padding:10px;font-size:19px;border-radius:13px;background:linear-gradient(145deg,rgba(104,75,119,.92),rgba(55,43,77,.96));border:1px solid rgba(231,194,224,.25)}
+#passwordKeypad button.key-action{font-size:13px;color:var(--gold)}
+#passwordKeypad button:active{transform:scale(.96)}
+
 @media(max-width:420px){
  body{padding:12px 9px 22px;align-items:flex-start}
  main{padding:25px 16px 20px;border-radius:25px;margin:auto 0}
@@ -344,7 +353,13 @@ main .status, main .muted, main .message, main .footer { text-align:center; }
  <p id="tagline">Kendi dünyana hoş geldin. Fight'a hazır mısın?</p>
 
  <section id="login">
-  <input id="password" type="password" placeholder="Oyun şifresi" autocomplete="current-password">
+  <input id="password" type="password" placeholder="Oyun şifresi" autocomplete="off" inputmode="none" readonly aria-label="Oyun şifresi, ekrandaki sayı tuşlarıyla girilir">
+  <div id="passwordKeypad" aria-label="Sayısal şifre tuş takımı">
+   <button type="button" onclick="pressPasswordKey('1')">1</button><button type="button" onclick="pressPasswordKey('2')">2</button><button type="button" onclick="pressPasswordKey('3')">3</button>
+   <button type="button" onclick="pressPasswordKey('4')">4</button><button type="button" onclick="pressPasswordKey('5')">5</button><button type="button" onclick="pressPasswordKey('6')">6</button>
+   <button type="button" onclick="pressPasswordKey('7')">7</button><button type="button" onclick="pressPasswordKey('8')">8</button><button type="button" onclick="pressPasswordKey('9')">9</button>
+   <button type="button" class="key-action" onclick="clearPasswordKey()">TEMİZLE</button><button type="button" onclick="pressPasswordKey('0')">0</button><button type="button" class="key-action" onclick="backspacePasswordKey()">⌫ SİL</button>
+  </div>
   <input id="playerName" type="text" maxlength="30" placeholder="İsmini yaz" autocomplete="name">
   <button id="loginButton" onclick="login()">Giriş Yap</button>
  </section>
@@ -459,6 +474,14 @@ function setTheme(mode,game=''){
   else if(game==='knowledge')shell.classList.add('theme-knowledge');
  }
 }
+function pressPasswordKey(digit){
+ const field=$('password');if(!field||!/^\d$/.test(String(digit)))return;
+ if(field.value.length>=12){say('Şifre en fazla 12 rakam olabilir.');return;}
+ field.value+=digit;field.dispatchEvent(new Event('input',{bubbles:true}));say('');
+}
+function backspacePasswordKey(){const field=$('password');if(field)field.value=field.value.slice(0,-1);}
+function clearPasswordKey(){const field=$('password');if(field)field.value='';say('');}
+
 function enterApp(player){
  currentPlayer=player;$('login').classList.add('hidden');$('app').classList.remove('hidden');$('mainMenu').classList.remove('hidden');
  setTheme('');
@@ -684,6 +707,7 @@ async function exitGameToMenu(){
 function logout(){stopPresence();stopLobbyPolling();stopGamePolling();sessionToken='';currentPlayer='';lobbyId='';$('app').classList.add('hidden');$('login').classList.remove('hidden');setTheme('');}
 window.addEventListener('pagehide',()=>{stopPresence();stopLobbyPolling();stopGamePolling();});
 document.addEventListener('DOMContentLoaded',()=>{
+ const passwordField=$('password');if(passwordField){passwordField.setAttribute('inputmode','none');passwordField.setAttribute('readonly','readonly');passwordField.addEventListener('keydown',e=>e.preventDefault());passwordField.addEventListener('paste',e=>e.preventDefault());}
  const rememberedFriend=localStorage.getItem('remembered_friend_name');
  if(rememberedFriend&&!localStorage.getItem('remembered_player'))$('playerName').value=rememberedFriend;
  autoLogin();const splash=$('splash');
