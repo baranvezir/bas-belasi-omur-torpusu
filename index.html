@@ -183,6 +183,11 @@ main.theme-friends.theme-knowledge .choice{background:linear-gradient(120deg,rgb
 #passwordKeypad button{margin:0;min-height:52px;padding:10px;font-size:19px;border-radius:13px;background:linear-gradient(145deg,rgba(104,75,119,.92),rgba(55,43,77,.96));border:1px solid rgba(231,194,224,.25)}
 #passwordKeypad button.key-action{font-size:13px;color:var(--gold)}
 #passwordKeypad button:active{transform:scale(.96)}
+#coupleRoomPassword{caret-color:transparent;letter-spacing:5px;text-align:center;font-weight:800}
+#couplePasswordKeypad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 14px}
+#couplePasswordKeypad button{margin:0;min-height:52px;padding:10px;font-size:19px;border-radius:13px;background:linear-gradient(145deg,rgba(104,75,119,.92),rgba(55,43,77,.96));border:1px solid rgba(231,194,224,.25)}
+#couplePasswordKeypad button.key-action{font-size:13px;color:var(--gold)}
+#couplePasswordKeypad button:active{transform:scale(.96)}
 
 @media(max-width:420px){
  body{padding:12px 9px 22px;align-items:flex-start}
@@ -388,14 +393,26 @@ main .status, main .muted, main .message, main .footer { text-align:center; }
  <p id="tagline">Kendi dünyana hoş geldin. Fight'a hazır mısın?</p>
 
  <section id="login">
-  <input id="password" type="password" placeholder="Oyun şifresi" autocomplete="off" inputmode="none" readonly aria-label="Oyun şifresi, ekrandaki sayı tuşlarıyla girilir">
-  <div id="passwordKeypad" aria-label="Sayısal şifre tuş takımı">
-   <button type="button" onclick="pressPasswordKey('1')">1</button><button type="button" onclick="pressPasswordKey('2')">2</button><button type="button" onclick="pressPasswordKey('3')">3</button>
-   <button type="button" onclick="pressPasswordKey('4')">4</button><button type="button" onclick="pressPasswordKey('5')">5</button><button type="button" onclick="pressPasswordKey('6')">6</button>
-   <button type="button" onclick="pressPasswordKey('7')">7</button><button type="button" onclick="pressPasswordKey('8')">8</button><button type="button" onclick="pressPasswordKey('9')">9</button>
-   <button type="button" class="key-action" onclick="clearPasswordKey()">TEMİZLE</button><button type="button" onclick="pressPasswordKey('0')">0</button><button type="button" class="key-action" onclick="backspacePasswordKey()">⌫ SİL</button>
-  </div>
   <input id="playerName" type="text" maxlength="30" placeholder="İsmini yaz" autocomplete="name">
+  <div id="generalPasswordBox">
+   <input id="password" type="password" placeholder="Arkadaşlar oyun şifresi" autocomplete="off" inputmode="none" readonly aria-label="Oyun şifresi, ekrandaki sayı tuşlarıyla girilir">
+   <div id="passwordKeypad" aria-label="Sayısal şifre tuş takımı">
+    <button type="button" onclick="pressPasswordKey('1')">1</button><button type="button" onclick="pressPasswordKey('2')">2</button><button type="button" onclick="pressPasswordKey('3')">3</button>
+    <button type="button" onclick="pressPasswordKey('4')">4</button><button type="button" onclick="pressPasswordKey('5')">5</button><button type="button" onclick="pressPasswordKey('6')">6</button>
+    <button type="button" onclick="pressPasswordKey('7')">7</button><button type="button" onclick="pressPasswordKey('8')">8</button><button type="button" onclick="pressPasswordKey('9')">9</button>
+    <button type="button" class="key-action" onclick="clearPasswordKey()">TEMİZLE</button><button type="button" onclick="pressPasswordKey('0')">0</button><button type="button" class="key-action" onclick="backspacePasswordKey()">⌫ SİL</button>
+   </div>
+  </div>
+  <div id="couplePasswordBox" class="hidden">
+   <p class="gold small">Baran & Aslı özel oda şifresi</p>
+   <input id="coupleRoomPassword" type="password" placeholder="Özel oda şifresi" autocomplete="off" inputmode="none" readonly aria-label="Özel oda şifresi, ekrandaki tuşlarla girilir">
+   <div id="couplePasswordKeypad" aria-label="Özel oda sayısal şifre tuş takımı">
+    <button type="button" onclick="pressCouplePasswordKey('1')">1</button><button type="button" onclick="pressCouplePasswordKey('2')">2</button><button type="button" onclick="pressCouplePasswordKey('3')">3</button>
+    <button type="button" onclick="pressCouplePasswordKey('4')">4</button><button type="button" onclick="pressCouplePasswordKey('5')">5</button><button type="button" onclick="pressCouplePasswordKey('6')">6</button>
+    <button type="button" onclick="pressCouplePasswordKey('7')">7</button><button type="button" onclick="pressCouplePasswordKey('8')">8</button><button type="button" onclick="pressCouplePasswordKey('9')">9</button>
+    <button type="button" class="key-action" onclick="clearCouplePasswordKey()">TEMİZLE</button><button type="button" onclick="pressCouplePasswordKey('0')">0</button><button type="button" class="key-action" onclick="backspaceCouplePasswordKey()">⌫ SİL</button>
+   </div>
+  </div>
   <button id="loginButton" onclick="login()">Giriş Yap</button>
  </section>
 
@@ -481,7 +498,7 @@ main .status, main .muted, main .message, main .footer { text-align:center; }
    </div>
    <div id="gameEndArea" class="hidden">
     <h2>OYUN TAMAMLANDI</h2>
-    <p>20 soruluk mücadelenin sonuç tablosu</p>
+    <p id="gameEndDescription">20 soruluk mücadelenin sonuç tablosu</p>
     <div id="finalScoreboard"></div>
     <button onclick="exitGameToMenu()">Ana Menüye Dön</button>
    </div>
@@ -534,6 +551,22 @@ function pressPasswordKey(digit){
 }
 function backspacePasswordKey(){const field=$('password');if(field){field.value=field.value.slice(0,-1);field.dispatchEvent(new Event('input',{bubbles:true}));}}
 function clearPasswordKey(){const field=$('password');if(field){field.value='';field.dispatchEvent(new Event('input',{bubbles:true}));}say('');}
+function pressCouplePasswordKey(digit){const field=$('coupleRoomPassword');if(!field||!/^[0-9]$/.test(String(digit)))return;if(field.value.length>=12){say('Özel oda şifresi en fazla 12 rakam olabilir.');return;}field.value+=digit;say('');}
+function backspaceCouplePasswordKey(){const field=$('coupleRoomPassword');if(field)field.value=field.value.slice(0,-1);}
+function clearCouplePasswordKey(){const field=$('coupleRoomPassword');if(field)field.value='';say('');}
+function syncLoginPasswordMode(){
+ const name=$('playerName').value.trim();
+ const isCouple=reserved(name);
+ $('generalPasswordBox').classList.toggle('hidden',isCouple);
+ $('couplePasswordBox').classList.toggle('hidden',!isCouple);
+ if(isCouple){$('password').value='';}else{$('coupleRoomPassword').value='';}
+}
+function makeCoupleDeviceToken(){
+ const values=new Uint32Array(8);
+ if(window.crypto&&window.crypto.getRandomValues)window.crypto.getRandomValues(values);
+ else for(let i=0;i<values.length;i++)values[i]=Math.floor(Math.random()*0xffffffff);
+ return Array.from(values,n=>n.toString(16).padStart(8,'0')).join('');
+}
 
 function enterApp(player){
  currentPlayer=player;$('login').classList.add('hidden');$('app').classList.remove('hidden');$('mainMenu').classList.remove('hidden');
@@ -542,36 +575,52 @@ function enterApp(player){
  say('Giriş başarılı.');startPresence();
 }
 async function login(){
- if(busy)return;const password=$('password').value,player=$('playerName').value.trim();
- if(!password||!player){say('Oyun şifresini ve ismini gir.');return;}
+ if(busy)return;
+ const player=$('playerName').value.trim(),isCouple=reserved(player);
+ const password=isCouple?$('coupleRoomPassword').value:$('password').value;
+ if(!player){say('İsmini gir.');return;}
+ if(!password){say(isCouple?'Baran & Aslı özel oda şifresini gir.':'Oyun şifresini gir.');return;}
  if(player.length<1||player.length>30){say('İsim 1–30 karakter arasında olmalı.');return;}
  setBusy(true);say('Giriş kontrol ediliyor...');
  try{
   let deviceToken=null;
-  if(reserved(player)){
-   const remembered=localStorage.getItem('remembered_player'),token=localStorage.getItem('remembered_token');
-   if(!remembered||!token||remembered!==player){say('Bu isim yalnızca kayıtlı cihazından kullanılabilir.');return;}
-   const v=await db.rpc('verify_remembered_device',{p_player_name:remembered,p_token:token});
-   if(v.error||v.data!==true){say('Kayıtlı cihaz doğrulanamadı.');return;}deviceToken=token;
+  if(isCouple){
+   const room=await db.rpc('verify_couple_room_access',{p_player_name:player,p_password:password});
+   if(room.error)throw new Error(room.error.message);
+   if(room.data!==true){say('Özel oda şifresi hatalı.');return;}
+   const remembered=localStorage.getItem('remembered_player'),savedToken=localStorage.getItem('remembered_token');
+   if(remembered&&savedToken&&remembered.toLocaleLowerCase('tr-TR')===player.toLocaleLowerCase('tr-TR')){
+    const device=await db.rpc('verify_remembered_device',{p_player_name:remembered,p_token:savedToken});
+    if(!device.error&&device.data===true)deviceToken=savedToken;
+   }
+   if(!deviceToken){
+    deviceToken=makeCoupleDeviceToken();
+    const registered=await db.rpc('register_couple_device',{p_player_name:player,p_password:password,p_token:deviceToken});
+    if(registered.error)throw new Error(registered.error.message);
+    if(registered.data!==true)throw new Error('Bu cihaz özel oda için kaydedilemedi.');
+   }
   }else{
    const v=await db.rpc('verify_friends_access',{p_password:password,p_player_name:player});
-   if(v.error){say('Giriş hatası: '+v.error.message);return;}
+   if(v.error)throw new Error(v.error.message);
    if(v.data!==true){say('Şifre hatalı veya isim geçersiz.');return;}
    localStorage.setItem('remembered_friend_name',player);
   }
-  const online=await db.rpc('start_online_session',{p_player_name:player,p_password:reserved(player)?null:password,p_device_token:deviceToken});
-  if(online.error){say('Çevrim içi oturum açılamadı: '+online.error.message);return;}
-  sessionToken=online.data;if(!sessionToken){say('Oturum anahtarı alınamadı.');return;}enterApp(player);
- }catch(e){say('Bağlantı hatası: '+e.message);}finally{setBusy(false);}
+  const online=await db.rpc('start_online_session',{p_player_name:player,p_password:isCouple?null:password,p_device_token:deviceToken});
+  if(online.error)throw new Error(online.error.message);
+  sessionToken=online.data;if(!sessionToken)throw new Error('Oturum anahtarı alınamadı.');
+  if(isCouple){localStorage.setItem('remembered_player',player);localStorage.setItem('remembered_token',deviceToken);}
+  $('password').value='';$('coupleRoomPassword').value='';enterApp(player);
+ }catch(e){say('Giriş hatası: '+e.message);}finally{setBusy(false);}
 }
 async function autoLogin(){
  const player=localStorage.getItem('remembered_player'),token=localStorage.getItem('remembered_token');
  if(!player||!token||!['Baran','Aslı'].includes(player))return;
  try{
-  const v=await db.rpc('verify_remembered_device',{p_player_name:player,p_token:token});if(v.error||v.data!==true)return;
-  const s=await db.rpc('start_online_session',{p_player_name:player,p_password:null,p_device_token:token});
-  if(!s.error&&s.data){sessionToken=s.data;$('playerName').value=player;enterApp(player);}
- }catch(e){console.warn(e);}
+  const v=await db.rpc('verify_remembered_device',{p_player_name:player,p_token:token});
+  if(v.error||v.data!==true)return;
+  // Özel oda şifresi her yeni girişte sorulur; kayıtlı cihaz tek başına giriş yaptırmaz.
+  $('playerName').value=player;syncLoginPasswordMode();
+ }catch(e){console.warn('Kayıtlı cihaz kontrolü:',e);}
 }
 function startPresence(){
  stopPresence();heartbeatTimer=setInterval(heartbeat,15000);onlineTimer=setInterval(refreshOnline,5000);heartbeat();refreshOnline();
@@ -698,7 +747,7 @@ async function refreshTruthDareState(){
  try{
   const r=await db.rpc('get_truth_dare_state',{p_game_id:truthDareGameId,p_player_name:currentPlayer,p_session_token:sessionToken});
   if(r.error)throw new Error(r.error.message);const d=r.data||{};truthDareState=d;
-  if(d.status==='completed'){stopGamePolling();$('truthDareArea').classList.add('hidden');$('gameEndArea').classList.remove('hidden');$('finalScoreboard').innerHTML='<h3>10 görev tamamlandı!</h3>'+(d.players||[]).map((p,i)=>`<div class="public-result-row"><b>${i+1}. ${esc(p.player_name)}</b><span>${Number(p.tasks_completed||0)} görev</span></div>`).join('');return;}
+  if(d.status==='completed'){stopGamePolling();$('truthDareArea').classList.add('hidden');$('gameEndArea').classList.remove('hidden');$('gameEndDescription').textContent='10 görevlik doğruluk ve cesaret mücadelesinin sonuçları';$('finalScoreboard').innerHTML='<h3>10 görev tamamlandı!</h3>'+(d.players||[]).map((p,i)=>`<div class="public-result-row"><b>${i+1}. ${esc(p.player_name)}</b><span>${Number(p.tasks_completed||0)} görev</span></div>`).join('');return;}
   const no=Number(d.task_number||1),turn=d.current_player_name||d.current_player||'';const myTurn=turn===currentPlayer;
   $('tdProgress').textContent=`Görev ${no}/10`;$('tdTurnInfo').textContent=myTurn?'Sıra sende! Çarkı çevirebilirsin.':`Sıra ${turn||'diğer oyuncuda'}. Bekleniyor...`;
   $('tdPassInfo').textContent=d.my_pass_used?'Pas hakkın kullanıldı':'Pas hakkın: 1';
@@ -821,7 +870,7 @@ async function showGameResult(){
    }else{
     detail=`<span class="answer">Cevap: ${answer?esc(answer):'Cevap kaydı yok'}</span>`;
    }
-   const mark=target?'HEDEF':(ok?'DOĞRU':'YANLIŞ');
+   const mark=target?'CEVAP VEREN':(ok?'DOĞRU':'YANLIŞ');
    return `<div class="public-result-row ${target?'':(ok?'correct':'wrong')}"><div><b>${esc(p.player_name||'Oyuncu')}</b>${detail}</div><span class="mark">${mark}</span></div>`;
   }).join('');
   const questionNo=Number(currentRound.round_number||1);
@@ -847,6 +896,7 @@ async function showFinalScoreboard(){
  $('questionArea').classList.add('hidden');
  $('resultArea').classList.add('hidden');
  $('gameEndArea').classList.remove('hidden');
+ $('gameEndDescription').textContent='20 soruluk mücadelenin sonuç tablosu';
  $('gameStatus').textContent='20 soru tamamlandı. Sıralama hazır.';
  $('finalScoreboard').innerHTML='<p class="muted">Puanlar hesaplanıyor...</p>';
  try{
@@ -876,10 +926,11 @@ async function exitGameToMenu(){
 function logout(){stopPresence();stopLobbyPolling();stopGamePolling();sessionToken='';currentPlayer='';lobbyId='';$('app').classList.add('hidden');$('login').classList.remove('hidden');setTheme('');}
 window.addEventListener('pagehide',()=>{stopPresence();stopLobbyPolling();stopGamePolling();});
 document.addEventListener('DOMContentLoaded',()=>{
- const passwordField=$('password');if(passwordField){passwordField.setAttribute('inputmode','none');passwordField.setAttribute('readonly','readonly');passwordField.addEventListener('keydown',e=>e.preventDefault());passwordField.addEventListener('paste',e=>e.preventDefault());}
+ const passwordField=$('password'),coupleField=$('coupleRoomPassword');[passwordField,coupleField].filter(Boolean).forEach(field=>{field.setAttribute('inputmode','none');field.setAttribute('readonly','readonly');field.addEventListener('keydown',e=>e.preventDefault());field.addEventListener('paste',e=>e.preventDefault());});
  const rememberedFriend=localStorage.getItem('remembered_friend_name');
  if(rememberedFriend&&!localStorage.getItem('remembered_player'))$('playerName').value=rememberedFriend;
- autoLogin();const splash=$('splash');
+ $('playerName').addEventListener('input',syncLoginPasswordMode);
+ syncLoginPasswordMode();autoLogin();const splash=$('splash');
  setTimeout(()=>{splash.classList.add('hide');setTimeout(()=>splash.remove(),750);},1800);
 });
 if('serviceWorker'in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('SW:',e));});}
