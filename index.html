@@ -348,6 +348,15 @@ main .status, main .muted, main .message, main .footer { text-align:center; }
 #truthDareArea button:disabled{opacity:.4;filter:grayscale(.35);box-shadow:none}
 @media(min-width:600px){#truthDareArea{max-width:560px;margin:22px auto;padding:30px}#truthDareWheel{width:190px;height:190px}}
 @media(prefers-reduced-motion:reduce){#truthDareWheel.spinning{animation-duration:.01ms}}
+
+.room-gate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(5,3,10,.82);backdrop-filter:blur(9px)}
+.room-gate.hidden{display:none!important}.room-gate-card{position:relative;width:min(100%,390px);max-height:92vh;overflow:auto;padding:26px 20px 20px;border-radius:24px;text-align:center;background:linear-gradient(145deg,#302039,#17111f);border:1px solid rgba(235,190,220,.38);box-shadow:0 25px 80px rgba(0,0,0,.55)}
+.room-gate-close{position:absolute;right:10px;top:8px;width:40px;height:40px;margin:0;padding:0;border:0;background:transparent;color:#fff;font-size:32px;line-height:1}
+.room-gate-card h2{margin:8px 28px 12px;color:#f4c8e3}.room-gate-card #coupleRoomPassword{width:100%;margin:12px 0}
+.room-gate-card #couplePasswordKeypad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 14px}
+.room-gate-card #couplePasswordKeypad button{margin:0;min-height:50px;padding:10px;font-size:19px;border-radius:13px;background:linear-gradient(145deg,rgba(104,75,119,.92),rgba(55,43,77,.96));border:1px solid rgba(231,194,224,.25)}
+.room-gate-card #couplePasswordKeypad button.key-action{font-size:13px;color:var(--gold)}
+
 </style>
 </head>
 <body>
@@ -403,8 +412,14 @@ main .status, main .muted, main .message, main .footer { text-align:center; }
     <button type="button" class="key-action" onclick="clearPasswordKey()">TEMİZLE</button><button type="button" onclick="pressPasswordKey('0')">0</button><button type="button" class="key-action" onclick="backspacePasswordKey()">⌫ SİL</button>
    </div>
   </div>
-  <div id="couplePasswordBox" class="hidden">
-   <p class="gold small">Baran & Aslı özel oda şifresi</p>
+  <button id="loginButton" onclick="login()">Giriş Yap</button>
+ </section>
+
+ <div id="coupleRoomGate" class="room-gate hidden" role="dialog" aria-modal="true" aria-labelledby="coupleGateTitle">
+  <div class="room-gate-card">
+   <button type="button" class="room-gate-close" aria-label="Kapat" onclick="closeCoupleGate()">×</button>
+   <h2 id="coupleGateTitle">Baran & Aslı Özel Odası</h2>
+   <p class="gold small">Bu odaya giriş için özel oda şifresi gerekli.</p>
    <input id="coupleRoomPassword" type="password" placeholder="Özel oda şifresi" autocomplete="off" inputmode="none" readonly aria-label="Özel oda şifresi, ekrandaki tuşlarla girilir">
    <div id="couplePasswordKeypad" aria-label="Özel oda sayısal şifre tuş takımı">
     <button type="button" onclick="pressCouplePasswordKey('1')">1</button><button type="button" onclick="pressCouplePasswordKey('2')">2</button><button type="button" onclick="pressCouplePasswordKey('3')">3</button>
@@ -412,9 +427,10 @@ main .status, main .muted, main .message, main .footer { text-align:center; }
     <button type="button" onclick="pressCouplePasswordKey('7')">7</button><button type="button" onclick="pressCouplePasswordKey('8')">8</button><button type="button" onclick="pressCouplePasswordKey('9')">9</button>
     <button type="button" class="key-action" onclick="clearCouplePasswordKey()">TEMİZLE</button><button type="button" onclick="pressCouplePasswordKey('0')">0</button><button type="button" class="key-action" onclick="backspaceCouplePasswordKey()">⌫ SİL</button>
    </div>
+   <button type="button" id="coupleGateSubmit" onclick="submitCoupleGate()">Özel Odaya Gir</button>
+   <p id="coupleGateMessage" class="message"></p>
   </div>
-  <button id="loginButton" onclick="login()">Giriş Yap</button>
- </section>
+ </div>
 
  <section id="app" class="hidden">
   <h2 id="welcome"></h2>
@@ -551,16 +567,10 @@ function pressPasswordKey(digit){
 }
 function backspacePasswordKey(){const field=$('password');if(field){field.value=field.value.slice(0,-1);field.dispatchEvent(new Event('input',{bubbles:true}));}}
 function clearPasswordKey(){const field=$('password');if(field){field.value='';field.dispatchEvent(new Event('input',{bubbles:true}));}say('');}
-function pressCouplePasswordKey(digit){const field=$('coupleRoomPassword');if(!field||!/^[0-9]$/.test(String(digit)))return;if(field.value.length>=12){say('Özel oda şifresi en fazla 12 rakam olabilir.');return;}field.value+=digit;say('');}
+function pressCouplePasswordKey(digit){const field=$('coupleRoomPassword');if(!field||!/^[0-9]$/.test(String(digit)))return;if(field.value.length>=12){$('coupleGateMessage').textContent='Şifre en fazla 12 rakam olabilir.';return;}field.value+=digit;$('coupleGateMessage').textContent='';}
 function backspaceCouplePasswordKey(){const field=$('coupleRoomPassword');if(field)field.value=field.value.slice(0,-1);}
-function clearCouplePasswordKey(){const field=$('coupleRoomPassword');if(field)field.value='';say('');}
-function syncLoginPasswordMode(){
- const name=$('playerName').value.trim();
- const isCouple=reserved(name);
- $('generalPasswordBox').classList.toggle('hidden',isCouple);
- $('couplePasswordBox').classList.toggle('hidden',!isCouple);
- if(isCouple){$('password').value='';}else{$('coupleRoomPassword').value='';}
-}
+function clearCouplePasswordKey(){const field=$('coupleRoomPassword');if(field)field.value='';$('coupleGateMessage').textContent='';}
+function syncLoginPasswordMode(){$('generalPasswordBox').classList.remove('hidden');}
 function makeCoupleDeviceToken(){
  const values=new Uint32Array(8);
  if(window.crypto&&window.crypto.getRandomValues)window.crypto.getRandomValues(values);
@@ -576,40 +586,21 @@ function enterApp(player){
 }
 async function login(){
  if(busy)return;
- const player=$('playerName').value.trim(),isCouple=reserved(player);
- const password=isCouple?$('coupleRoomPassword').value:$('password').value;
+ const player=$('playerName').value.trim(),password=$('password').value;
  if(!player){say('İsmini gir.');return;}
- if(!password){say(isCouple?'Baran & Aslı özel oda şifresini gir.':'Oyun şifresini gir.');return;}
+ if(reserved(player)){say('Baran ve Aslı kayıtlı cihazlarından otomatik giriş yapar.');return;}
+ if(!password){say('Oyun şifresini gir.');return;}
  if(player.length<1||player.length>30){say('İsim 1–30 karakter arasında olmalı.');return;}
  setBusy(true);say('Giriş kontrol ediliyor...');
  try{
-  let deviceToken=null;
-  if(isCouple){
-   const room=await db.rpc('verify_couple_room_access',{p_player_name:player,p_password:password});
-   if(room.error)throw new Error(room.error.message);
-   if(room.data!==true){say('Özel oda şifresi hatalı.');return;}
-   const remembered=localStorage.getItem('remembered_player'),savedToken=localStorage.getItem('remembered_token');
-   if(remembered&&savedToken&&remembered.toLocaleLowerCase('tr-TR')===player.toLocaleLowerCase('tr-TR')){
-    const device=await db.rpc('verify_remembered_device',{p_player_name:remembered,p_token:savedToken});
-    if(!device.error&&device.data===true)deviceToken=savedToken;
-   }
-   if(!deviceToken){
-    deviceToken=makeCoupleDeviceToken();
-    const registered=await db.rpc('register_couple_device',{p_player_name:player,p_password:password,p_token:deviceToken});
-    if(registered.error)throw new Error(registered.error.message);
-    if(registered.data!==true)throw new Error('Bu cihaz özel oda için kaydedilemedi.');
-   }
-  }else{
-   const v=await db.rpc('verify_friends_access',{p_password:password,p_player_name:player});
-   if(v.error)throw new Error(v.error.message);
-   if(v.data!==true){say('Şifre hatalı veya isim geçersiz.');return;}
-   localStorage.setItem('remembered_friend_name',player);
-  }
-  const online=await db.rpc('start_online_session',{p_player_name:player,p_password:isCouple?null:password,p_device_token:deviceToken});
+  const v=await db.rpc('verify_friends_access',{p_password:password,p_player_name:player});
+  if(v.error)throw new Error(v.error.message);
+  if(v.data!==true){say('Şifre hatalı veya isim geçersiz.');return;}
+  localStorage.setItem('remembered_friend_name',player);
+  const online=await db.rpc('start_online_session',{p_player_name:player,p_password:password,p_device_token:null});
   if(online.error)throw new Error(online.error.message);
   sessionToken=online.data;if(!sessionToken)throw new Error('Oturum anahtarı alınamadı.');
-  if(isCouple){localStorage.setItem('remembered_player',player);localStorage.setItem('remembered_token',deviceToken);}
-  $('password').value='';$('coupleRoomPassword').value='';enterApp(player);
+  $('password').value='';enterApp(player);
  }catch(e){say('Giriş hatası: '+e.message);}finally{setBusy(false);}
 }
 async function autoLogin(){
@@ -618,9 +609,26 @@ async function autoLogin(){
  try{
   const v=await db.rpc('verify_remembered_device',{p_player_name:player,p_token:token});
   if(v.error||v.data!==true)return;
-  // Özel oda şifresi her yeni girişte sorulur; kayıtlı cihaz tek başına giriş yaptırmaz.
-  $('playerName').value=player;syncLoginPasswordMode();
- }catch(e){console.warn('Kayıtlı cihaz kontrolü:',e);}
+  const online=await db.rpc('start_online_session',{p_player_name:player,p_password:null,p_device_token:token});
+  if(online.error||!online.data){console.warn('Otomatik giriş:',online.error?.message||'Oturum alınamadı');return;}
+  sessionToken=online.data;enterApp(player);
+ }catch(e){console.warn('Otomatik giriş:',e);}
+}
+function closeCoupleGate(){$('coupleRoomGate').classList.add('hidden');$('coupleRoomPassword').value='';$('coupleGateMessage').textContent='';}
+async function submitCoupleGate(){
+ if(busy)return;
+ const password=$('coupleRoomPassword').value;
+ if(!password){$('coupleGateMessage').textContent='Özel oda şifresini gir.';return;}
+ if(!['Baran','Aslı'].includes(currentPlayer)){ $('coupleGateMessage').textContent='Bu oda yalnızca Baran ve Aslı için.';return; }
+ if(!sessionToken){$('coupleGateMessage').textContent='Özel oda için kayıtlı cihaz oturumu bulunamadı. Önce Baran veya Aslı cihaz kaydını tamamlamalı.';return;}
+ setBusy(true);$('coupleGateMessage').textContent='Şifre kontrol ediliyor...';
+ try{
+  const r=await db.rpc('verify_couple_room_access',{p_player_name:currentPlayer,p_password:password});
+  if(r.error)throw new Error(r.error.message);
+  if(r.data!==true){$('coupleGateMessage').textContent='Şifre hatalı veya bu odaya giriş yetkin yok.';return;}
+  closeCoupleGate();openCoupleMode();
+ }catch(e){$('coupleGateMessage').textContent='Giriş kontrol edilemedi: '+e.message;}
+ finally{setBusy(false);}
 }
 function startPresence(){
  stopPresence();heartbeatTimer=setInterval(heartbeat,15000);onlineTimer=setInterval(refreshOnline,5000);heartbeat();refreshOnline();
@@ -639,12 +647,20 @@ async function refreshOnline(){
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function openMode(mode){
- selectedMode=mode;selectedGameType='';setTheme(mode);
+ if(mode==='couple'){
+  if(!['Baran','Aslı'].includes(currentPlayer)){ $('coupleRoomPassword').value='';$('coupleGateMessage').textContent='';$('coupleRoomGate').classList.remove('hidden');return; }
+  $('coupleRoomPassword').value='';$('coupleGateMessage').textContent='';$('coupleRoomGate').classList.remove('hidden');return;
+ }
+ openFriendsMode();
+}
+function openCoupleMode(){selectedMode='couple';selectedGameType='';setTheme('couple');$('mainMenu').classList.add('hidden');$('modeMenu').classList.remove('hidden');$('waitingRoom').classList.add('hidden');$('modeTitle').textContent='Baran & Aslı';$('modeDescription').textContent='Size özel mücadele. Baran ve Aslı dışında kimse katılamaz.';$('maxPlayers').value='2';$('maxPlayers').disabled=true;$('maxPlayers').classList.add('hidden');$('gameTypes').innerHTML=gameOptions.couple.map(([id,name])=>`<button class="choice" data-type="${id}" onclick="selectGameType('${id}')">${esc(name)}</button>`).join('');$('lobbyList').innerHTML='<p class="muted">Lobiler aranıyor...</p>';say('');refreshLobbies();stopLobbyPolling();lobbyTimer=setInterval(refreshLobbies,5000);}
+function openFriendsMode(){
+ selectedMode='friends';selectedGameType='';setTheme('friends');
  $('mainMenu').classList.add('hidden');$('modeMenu').classList.remove('hidden');$('waitingRoom').classList.add('hidden');
- $('modeTitle').textContent=mode==='couple'?'Baran & Aslı':'Arkadaşlarla Eğlence';
- $('modeDescription').textContent=mode==='couple'?'Size özel mücadele. Baran ve Aslı dışında kimse katılamaz.':'2–4 kişiyle arkadaşlık mücadelesi.';
- $('maxPlayers').value=mode==='couple'?'2':'4';$('maxPlayers').disabled=mode==='couple';$('maxPlayers').classList.toggle('hidden',mode==='couple');
- $('gameTypes').innerHTML=gameOptions[mode].map(([id,name])=>`<button class="choice" data-type="${id}" onclick="selectGameType('${id}')">${esc(name)}</button>`).join('');
+ $('modeTitle').textContent='Arkadaşlarla Eğlence';
+ $('modeDescription').textContent='2–4 kişiyle arkadaşlık mücadelesi.';
+ $('maxPlayers').value='4';$('maxPlayers').disabled=false;$('maxPlayers').classList.remove('hidden');
+ $('gameTypes').innerHTML=gameOptions.friends.map(([id,name])=>`<button class="choice" data-type="${id}" onclick="selectGameType('${id}')">${esc(name)}</button>`).join('');
  $('lobbyList').innerHTML='<p class="muted">Lobiler aranıyor...</p>';say('');refreshLobbies();stopLobbyPolling();lobbyTimer=setInterval(refreshLobbies,5000);
 }
 function selectGameType(type){
@@ -929,7 +945,6 @@ document.addEventListener('DOMContentLoaded',()=>{
  const passwordField=$('password'),coupleField=$('coupleRoomPassword');[passwordField,coupleField].filter(Boolean).forEach(field=>{field.setAttribute('inputmode','none');field.setAttribute('readonly','readonly');field.addEventListener('keydown',e=>e.preventDefault());field.addEventListener('paste',e=>e.preventDefault());});
  const rememberedFriend=localStorage.getItem('remembered_friend_name');
  if(rememberedFriend&&!localStorage.getItem('remembered_player'))$('playerName').value=rememberedFriend;
- $('playerName').addEventListener('input',syncLoginPasswordMode);
  syncLoginPasswordMode();autoLogin();const splash=$('splash');
  setTimeout(()=>{splash.classList.add('hide');setTimeout(()=>splash.remove(),750);},1800);
 });
