@@ -319,6 +319,30 @@ main .status, main .muted, main .message, main .footer { text-align:center; }
 
 #truthDareWheel{width:min(66vw,230px);height:min(66vw,230px);max-width:230px;max-height:230px;margin:22px auto;border-radius:50%;display:grid;place-items:center;position:relative;border:7px solid #e8c98f;background:conic-gradient(from 0deg,#8f3151 0 25%,#2c1d38 25% 50%,#b47a48 50% 75%,#4a2440 75% 100%);box-shadow:0 0 0 5px #5a3a4b,0 0 30px #d99aaf55,inset 0 0 20px #0008;transition:transform .2s}#truthDareWheel:before{content:"";position:absolute;top:-19px;left:calc(50% - 12px);border-left:12px solid transparent;border-right:12px solid transparent;border-top:24px solid #f2d49c;z-index:2;filter:drop-shadow(0 2px 3px #000)}#truthDareWheel span{width:58%;height:58%;border-radius:50%;display:grid;place-items:center;text-align:center;background:#1a1221;border:2px solid #f0d19a;color:#f8d9e7;font-weight:900;letter-spacing:1px;line-height:1.6;box-shadow:0 0 18px #0009}#truthDareArea{text-align:center}#truthDareArea #truthDareTask{padding:14px 8px}#truthDareArea #tdTaskText{line-height:1.5}#truthDareArea button:disabled{opacity:.45;filter:grayscale(.5)}
 #truthDareWheel.spinning{animation:wheelSpin 2.6s cubic-bezier(.2,.75,.2,1)}@keyframes wheelSpin{0%{transform:rotate(0)}100%{transform:rotate(1080deg)}}
+
+/* Modern doğruluk/cesaret oyun ekranı — mevcut oyun işleyişini değiştirmez */
+#truthDareArea{position:relative;overflow:hidden;margin:16px 0 18px;padding:clamp(18px,5vw,28px);border:1px solid rgba(244,190,211,.19);border-radius:28px;background:linear-gradient(150deg,rgba(71,35,57,.94),rgba(24,17,31,.97) 72%);box-shadow:0 18px 48px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.06)}
+#truthDareArea:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,transparent,#d98aa8,#e8c98f,transparent);opacity:.9}
+#truthDareArea>.topline{position:relative;z-index:1;display:flex;justify-content:space-between;gap:10px;margin:0 auto 24px;max-width:430px}
+#truthDareArea .pill{padding:9px 14px;border:1px solid rgba(240,201,220,.2);border-radius:999px;background:rgba(255,255,255,.055);font-size:clamp(11px,3vw,13px);font-weight:700;color:#f3d8e4;letter-spacing:.15px}
+#truthDareArea>h2{margin:8px auto 10px;max-width:440px;font-size:clamp(23px,6vw,31px);line-height:1.2;letter-spacing:-.7px;color:#ffe0eb;text-shadow:0 3px 18px rgba(218,105,149,.18)}
+#tdTurnInfo{display:inline-flex;align-items:center;justify-content:center;min-height:38px;margin:8px auto 14px;padding:8px 15px;border-radius:999px;background:rgba(232,201,143,.09);border:1px solid rgba(232,201,143,.2);color:#f1d8b0;font-size:clamp(12px,3.2vw,14px);font-weight:600}
+#truthDareWheel{width:min(52vw,190px);height:min(52vw,190px);max-width:190px;max-height:190px;margin:18px auto 25px;border-width:6px;box-shadow:0 0 0 5px rgba(90,58,75,.55),0 12px 34px rgba(0,0,0,.35),0 0 28px rgba(217,154,175,.16),inset 0 0 22px rgba(0,0,0,.35)}
+#truthDareWheel:before{top:-17px;left:calc(50% - 10px);border-left-width:10px;border-right-width:10px;border-top-width:21px}
+#truthDareWheel span{width:55%;height:55%;font-size:clamp(12px,3.2vw,15px);letter-spacing:1.2px;line-height:1.35;background:radial-gradient(circle at 35% 25%,#342238,#17111d 72%);border:2px solid #ecd09a;box-shadow:0 5px 18px rgba(0,0,0,.4),0 0 20px rgba(232,201,143,.12)}
+#tdSpinButton,#tdCompleteButton,#tdPassButton{min-height:50px;border-radius:16px;font-size:14px;font-weight:800;letter-spacing:.35px;box-shadow:0 8px 22px rgba(0,0,0,.2);transition:transform .18s ease,filter .18s ease,opacity .18s ease}
+#tdSpinButton{width:min(100%,340px);margin:4px auto 2px;background:linear-gradient(110deg,#b43c61,#812d50);border:1px solid rgba(255,220,231,.22);color:#fff1f5}
+#tdSpinButton:not(:disabled):active,#tdCompleteButton:not(:disabled):active,#tdPassButton:not(:disabled):active{transform:scale(.98)}
+#tdSpinButton:disabled{opacity:.42;filter:saturate(.55);box-shadow:none}
+#truthDareTask{margin:22px 0 0;padding:22px 16px!important;border:1px solid rgba(232,201,143,.23);border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.025));box-shadow:inset 0 1px rgba(255,255,255,.05)}
+#tdTaskType{display:inline-block;margin:0 auto 12px;padding:7px 13px;border-radius:999px;background:rgba(232,201,143,.13);color:#f3d39b;font-size:12px;font-weight:900;letter-spacing:1.1px}
+#tdTaskText{margin:6px auto 20px;max-width:470px;font-size:clamp(18px,4.7vw,23px);line-height:1.48;color:#fff0f5}
+#tdCompleteButton,#tdPassButton{width:calc(50% - 6px);min-width:0;padding:0 8px}
+#tdCompleteButton{background:linear-gradient(110deg,#b43c61,#8d3154);color:white;border:1px solid rgba(255,220,231,.18)}
+#tdPassButton{background:rgba(255,255,255,.07);color:#f2dce6;border:1px solid rgba(255,255,255,.13)}
+#truthDareArea button:disabled{opacity:.4;filter:grayscale(.35);box-shadow:none}
+@media(min-width:600px){#truthDareArea{max-width:560px;margin:22px auto;padding:30px}#truthDareWheel{width:190px;height:190px}}
+@media(prefers-reduced-motion:reduce){#truthDareWheel.spinning{animation-duration:.01ms}}
 </style>
 </head>
 <body>
@@ -446,9 +470,9 @@ main .status, main .muted, main .message, main .footer { text-align:center; }
    </div>
    <div id="truthDareArea" class="hidden panel">
     <div class="topline"><span class="pill" id="tdProgress">Görev 1/10</span><span class="pill" id="tdPassInfo">Pas hakkı: 1</span></div>
-    <h2>Doğruluk mu Cesaretlik mi?</h2>
+    <h2>Doğruluk mu, Cesaret mi?</h2>
     <p id="tdTurnInfo">Sıra belirleniyor...</p>
-    <div id="truthDareWheel"><span>DOĞRULUK<br>CESARET</span></div>
+    <div id="truthDareWheel"><span>ŞANSINI<br>DENE</span></div>
     <button id="tdSpinButton" onclick="spinTruthDare()">ÇARKI ÇEVİR</button>
     <div id="truthDareTask" class="hidden"><p class="gold" id="tdTaskType"></p><h3 id="tdTaskText"></h3>
      <button id="tdCompleteButton" onclick="finishTruthDare(false)">Tamamladım</button>
@@ -508,8 +532,8 @@ function pressPasswordKey(digit){
  if(field.value.length>=12){say('Şifre en fazla 12 rakam olabilir.');return;}
  field.value+=digit;field.dispatchEvent(new Event('input',{bubbles:true}));say('');
 }
-function backspacePasswordKey(){const field=$('password');if(field)field.value=field.value.slice(0,-1);}
-function clearPasswordKey(){const field=$('password');if(field)field.value='';say('');}
+function backspacePasswordKey(){const field=$('password');if(field){field.value=field.value.slice(0,-1);field.dispatchEvent(new Event('input',{bubbles:true}));}}
+function clearPasswordKey(){const field=$('password');if(field){field.value='';field.dispatchEvent(new Event('input',{bubbles:true}));}say('');}
 
 function enterApp(player){
  currentPlayer=player;$('login').classList.add('hidden');$('app').classList.remove('hidden');$('mainMenu').classList.remove('hidden');
@@ -659,7 +683,7 @@ function resetGameQuestion(){
  $('questionArea').classList.add('hidden');$('resultArea').classList.add('hidden');$('truthDareArea').classList.add('hidden');$('gameEndArea').classList.add('hidden');$('publicRoundResults').innerHTML='';$('nextQuestionButton').classList.remove('hidden');$('resultArea').classList.remove('result-correct','result-wrong','result-target');
  $('answerChoices').innerHTML='';$('writtenAnswer').value='';$('writtenAnswer').classList.add('hidden');$('sendAnswerButton').classList.remove('hidden');$('sendAnswerButton').disabled=false;answerSubmitted=false;selectedAnswer='';
 }
-async function beginGame(){if(gameFinished)return;stopGamePolling();resetGameQuestion();$('exitGameButton').classList.remove('hidden');if(selectedGameType==='truth'){await beginTruthDareGame();return;}$('truthDareArea').classList.add('hidden');$('gameStatus').textContent='Soru hazırlanıyor...';try{await loadGameRound();}catch(e){$('gameStatus').textContent='Oyun başlatılamadı: '+e.message;say('Oyun hatası: '+e.message);}}
+async function beginGame(){gameFinished=false;stopGamePolling();resetGameQuestion();$('exitGameButton').classList.remove('hidden');if(selectedGameType==='truth'){await beginTruthDareGame();return;}$('truthDareArea').classList.add('hidden');$('gameStatus').textContent='Soru hazırlanıyor...';try{await loadGameRound();}catch(e){$('gameStatus').textContent='Oyun başlatılamadı: '+e.message;say('Oyun hatası: '+e.message);}}
 
 async function beginTruthDareGame(){
  $('questionArea').classList.add('hidden');$('resultArea').classList.add('hidden');$('truthDareArea').classList.remove('hidden');$('gameStatus').textContent='Çarklı oyun hazırlanıyor...';
@@ -748,51 +772,102 @@ async function pollGameRound(){
  finally{gamePollBusy=false;}
 }
 async function showGameResult(){
- $('questionArea').classList.add('hidden');$('resultArea').classList.remove('hidden');$('resultArea').classList.remove('result-correct','result-wrong','result-target');
- $('resultTitle').textContent='TUR SONUCU';$('resultText').textContent='Sonuçlar hazırlanıyor...';$('publicRoundResults').innerHTML='';
+ $('questionArea').classList.add('hidden');
+ $('resultArea').classList.remove('hidden');
+ $('resultArea').classList.remove('result-correct','result-wrong','result-target');
+ $('resultTitle').textContent='TUR SONUCU';
+ $('resultText').textContent='Sonuçlar hazırlanıyor...';
+ $('publicRoundResults').innerHTML='';
  try{
-  const r=await db.rpc('get_my_game_result',{p_round_id:currentRound.round_id,p_player_name:currentPlayer,p_session_token:sessionToken});
-  if(r.error)throw new Error(r.error.message);const result=r.data||{};
-  if(!result.ready){$('resultTitle').textContent='SONUÇ BEKLENİYOR';$('resultText').textContent='Sonucun henüz alınamadı.';return;}
-  if(result.is_target){$('resultArea').classList.add('result-target');$('resultTitle').textContent='CEVABIN KAYDEDİLDİ';$('resultText').textContent='';}
-  else if(result.is_correct===true){
-   $('resultArea').classList.add('result-correct');$('resultTitle').textContent='DOĞRU!';
-   $('resultText').textContent=selectedMode==='couple'?(currentPlayer==='Baran'?'Bildin ömür törpüsü bildin':currentPlayer==='Aslı'?'Bildin başımın belası bildin':''):'Tebrikler, doğru cevap!';
-  }else{
-   $('resultArea').classList.add('result-wrong');$('resultTitle').textContent='YANLIŞ!';
-   $('resultText').textContent=(selectedMode==='couple'?'Uydurma uydurukçu\n':'')+'Doğru cevap: '+(result.correct_answer??'');
-  }
-  // Ortak sonuç RPC'si her oyuncunun durumunu ve yazılı cevabını bütün katılımcılara gösterir.
-  const pub=await db.rpc('get_game_round_public_results',{p_round_id:currentRound.round_id,p_player_name:currentPlayer,p_session_token:sessionToken});
+  const pub=await db.rpc('get_game_round_public_results',{
+   p_round_id:currentRound.round_id,
+   p_player_name:currentPlayer,
+   p_session_token:sessionToken
+  });
   if(pub.error)throw new Error(pub.error.message);
-  const rows=Array.isArray(pub.data)?pub.data:(pub.data?.players||pub.data?.results||[]);
-  $('publicRoundResults').innerHTML='<h3 class="gold">TÜM OYUNCULARIN SONUCU</h3>'+ (rows.length?rows.map(p=>{
-   const ok=p.is_correct===true,answer=p.answer_text??p.answer??'';
-   return `<div class="public-result-row ${ok?'correct':'wrong'}"><div><b>${esc(p.player_name||'Oyuncu')}</b><span class="answer">${answer?('Cevap: '+esc(answer)):'Cevap kaydı yok'}</span></div><span class="mark">${ok?'DOĞRU':'YANLIŞ'}</span></div>`;
-  }).join(''):'<p class="muted">Oyuncu sonuçları bulunamadı.</p>');
-  const questionNo=Number(currentRound.round_number||1);
-  if(questionNo>=20){$('nextQuestionButton').classList.add('hidden');await showFinalScoreboard();}
-  else {
-   $('nextQuestionButton').textContent='Sonraki soru 3 saniye içinde...';
-   $('gameStatus').textContent=`${questionNo}/20 soru tamamlandı. 3 saniye sonra devam edilecek.`;
-   if(resultAdvanceTimer)clearTimeout(resultAdvanceTimer);
-   resultAdvanceTimer=setTimeout(()=>{resultAdvanceTimer=null;nextGameRound();},3000);
+  const data=pub.data||{};
+  const rows=Array.isArray(data)?data:(data.players||data.results||[]);
+  if(!rows.length)throw new Error('Oyuncu sonuçları bulunamadı.');
+  const mine=rows.find(p=>String(p.player_name||'').toLocaleLowerCase('tr-TR')===String(currentPlayer).toLocaleLowerCase('tr-TR'))||{};
+  const isTarget=!!(data.is_target??mine.is_target);
+  const isCorrect=data.my_is_correct===true||mine.is_correct===true;
+  const correctAnswer=data.correct_answer??mine.target_answer??'';
+  if(isTarget){
+   $('resultArea').classList.add('result-target');
+   $('resultTitle').textContent='CEVABIN KAYDEDİLDİ';
+   $('resultText').textContent='Diğer oyuncuların tahminleri değerlendirildi.';
+  }else if(isCorrect){
+   $('resultArea').classList.add('result-correct');
+   $('resultTitle').textContent='DOĞRU';
+   $('resultText').textContent=selectedMode==='couple'
+    ?(currentPlayer==='Baran'?'Bildin ömür törpüsü bildin':currentPlayer==='Aslı'?'Bildin başımın belası bildin':'')
+    :'Tebrikler, doğru cevap!';
+  }else{
+   $('resultArea').classList.add('result-wrong');
+   $('resultTitle').textContent='YANLIŞ';
+   $('resultText').textContent=(selectedMode==='couple'?'Uydurma uydurukçu':'Yanlış tahmin.')+(correctAnswer?'\nDoğru cevap: '+correctAnswer:'');
   }
-  $('gameStatus').textContent=`${questionNo}/20 soru tamamlandı.`;
- }catch(e){console.error('Tur sonucu alınamadı:',e);$('resultTitle').textContent='SONUÇ YÜKLENEMEDİ';$('resultText').textContent='Ortak sonuçlar yüklenirken hata oluştu: '+e.message;}
+  const prediction=!!data.prediction_enabled;
+  $('publicRoundResults').innerHTML='<h3 class="gold">TÜM OYUNCULARIN SONUCU</h3>'+rows.map(p=>{
+   const target=!!p.is_target;
+   const ok=p.is_correct===true;
+   const answer=p.answer_text??'';
+   const guess=p.guess_text??'';
+   let detail='';
+   if(prediction){
+    detail=target
+      ?`<span class="answer">Yazdığı cevap: ${answer?esc(answer):'—'}</span>`
+      :`<span class="answer">Tahmini: ${guess?esc(guess):'—'}</span><span class="answer">Asıl cevap: ${p.target_answer?esc(p.target_answer):'—'}</span>`;
+   }else{
+    detail=`<span class="answer">Cevap: ${answer?esc(answer):'Cevap kaydı yok'}</span>`;
+   }
+   const mark=target?'HEDEF':(ok?'DOĞRU':'YANLIŞ');
+   return `<div class="public-result-row ${target?'':(ok?'correct':'wrong')}"><div><b>${esc(p.player_name||'Oyuncu')}</b>${detail}</div><span class="mark">${mark}</span></div>`;
+  }).join('');
+  const questionNo=Number(currentRound.round_number||1);
+  $('nextQuestionButton').classList.add('hidden');
+  $('gameStatus').textContent=`${questionNo}/20 soru tamamlandı. 3 saniye sonra ${questionNo>=20?'oyun sonucu gösterilecek':'sonraki soruya geçilecek'}.`;
+  if(resultAdvanceTimer)clearTimeout(resultAdvanceTimer);
+  resultAdvanceTimer=setTimeout(()=>{
+   resultAdvanceTimer=null;
+   if(questionNo>=20)showFinalScoreboard();
+   else nextGameRound();
+  },3000);
+ }catch(e){
+  console.error('Tur sonucu alınamadı:',e);
+  $('resultTitle').textContent='SONUÇ YÜKLENEMEDİ';
+  $('resultText').textContent='Ortak sonuçlar yüklenirken hata oluştu: '+e.message;
+  $('gameStatus').textContent='Sonuçlar alınamadı. Bağlantıyı kontrol et.';
+ }
 }
 async function showFinalScoreboard(){
- stopGamePolling();$('gameEndArea').classList.remove('hidden');$('gameStatus').textContent='20 soru tamamlandı. Sıralama hazır.';
+ if(gameFinished)return;
+ gameFinished=true;
+ stopGamePolling();
+ $('questionArea').classList.add('hidden');
+ $('resultArea').classList.add('hidden');
+ $('gameEndArea').classList.remove('hidden');
+ $('gameStatus').textContent='20 soru tamamlandı. Sıralama hazır.';
+ $('finalScoreboard').innerHTML='<p class="muted">Puanlar hesaplanıyor...</p>';
  try{
   const r=await db.rpc('get_game_leaderboard',{p_room_id:lobbyId,p_player_name:currentPlayer,p_session_token:sessionToken});
   if(r.error)throw new Error(r.error.message);
   const rows=Array.isArray(r.data)?r.data:(r.data?.players||r.data?.leaderboard||[]);
-  const sorted=rows.slice().sort((a,b)=>(Number(b.correct_count||b.correct_answers||0)-Number(a.correct_count||a.correct_answers||0)));
-  $('finalScoreboard').innerHTML=sorted.length?`<table class="score-table"><thead><tr><th>SIRA</th><th>OYUNCU</th><th>DOĞRU</th><th>YANLIŞ</th></tr></thead><tbody>${sorted.map((p,i)=>`<tr><td class="score-rank">${i+1}.</td><td>${esc(p.player_name||'Oyuncu')}</td><td>${Number(p.correct_count??p.correct_answers??0)}</td><td>${Number(p.wrong_count??p.wrong_answers??0)}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">Skor tablosu henüz alınamadı.</p>';
-  gameFinished=true;
- }catch(e){$('finalScoreboard').innerHTML='<p class="muted">Skor tablosu yüklenemedi: '+esc(e.message)+'</p>';}
+  const sorted=rows.slice().sort((a,b)=>
+   (Number(b.correct_count??b.correct_answers??0)-Number(a.correct_count??a.correct_answers??0))||
+   (Number(a.wrong_count??a.wrong_answers??0)-Number(b.wrong_count??b.wrong_answers??0))
+  );
+  $('finalScoreboard').innerHTML=sorted.length
+   ?`<table class="score-table"><thead><tr><th>SIRA</th><th>OYUNCU</th><th>DOĞRU</th><th>YANLIŞ</th><th>PUAN</th></tr></thead><tbody>${sorted.map((p,i)=>{
+    const correct=Number(p.correct_count??p.correct_answers??0),wrong=Number(p.wrong_count??p.wrong_answers??0);
+    return `<tr><td class="score-rank">${i+1}.</td><td>${esc(p.player_name||'Oyuncu')}</td><td>${correct}</td><td>${wrong}</td><td>${correct}</td></tr>`;
+   }).join('')}</tbody></table><h3 class="gold">${sorted.length?('Kazanan: '+esc(sorted[0].player_name||'Oyuncu')):'Oyun tamamlandı'}</h3>`
+   :'<p class="muted">Skor tablosu henüz alınamadı.</p>';
+ }catch(e){
+  $('finalScoreboard').innerHTML='<p class="muted">Skor tablosu yüklenemedi: '+esc(e.message)+'</p>';
+ }
 }
-async function nextGameRound(){if(!lobbyId||gameFinished)return;$('resultArea').classList.add('hidden');$('gameStatus').textContent='Sonraki soru hazırlanıyor...';try{await loadGameRound();}catch(e){$('gameStatus').textContent='Sonraki soru açılamadı: '+e.message;say('Tur hatası: '+e.message);}}
+async function nextGameRound(){if(!lobbyId||gameFinished)return;if(resultAdvanceTimer){clearTimeout(resultAdvanceTimer);resultAdvanceTimer=null;}$('resultArea').classList.add('hidden');$('gameStatus').textContent='Sonraki soru hazırlanıyor...';try{await loadGameRound();}catch(e){$('gameStatus').textContent='Sonraki soru açılamadı: '+e.message;say('Tur hatası: '+e.message);}}
 async function exitGameToMenu(){
  if(resultAdvanceTimer){clearTimeout(resultAdvanceTimer);resultAdvanceTimer=null;}
  if(!lobbyId){stopGamePolling();$('gameScreen').classList.add('hidden');$('mainMenu').classList.remove('hidden');setTheme('');return;}
